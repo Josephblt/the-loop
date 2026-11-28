@@ -15,8 +15,20 @@ const WALL_NORMAL_MD_SCENE: PackedScene = preload("res://game/level/walls/wall_n
 @onready var _small_walls: Node3D = %Small
 @onready var _enemy: Enemy = %Enemy
 
+var _grid: MazeGrid
+var _player: Player
 
-func setup_room(stage_layout: StageLayout) -> void:
+
+func _physics_process(_delta: float) -> void:
+	if _grid == null or _player == null:
+		return
+
+	_grid.update_distances(_player.global_position)
+
+
+func setup_room(stage_layout: StageLayout, player: Player) -> void:
+	_player = player
+
 	for index: int in stage_layout.maze_floor_transforms.size():
 		var block: Node3D = FLOOR_SCENE.instantiate() as Node3D
 		block.name = "Floor%d" % (index + 1)
@@ -40,6 +52,9 @@ func setup_room(stage_layout: StageLayout) -> void:
 
 	_enemy.position = stage_layout.maze_enemy_transform.origin
 	_navigation_region.bake_navigation_mesh(false)
+
+	_grid = MazeGrid.new(stage_layout)
+	_grid.update_distances(_player.global_position)
 	SceneRandomizer.randomize_scene(self, stage_layout.session_seed)
 
 

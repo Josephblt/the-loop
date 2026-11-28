@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cgkoqd4eyuy8k" path="res://scripts/game/rooms/maze_room.gd" id="1_maze_room"]
 [ext_resource type="PackedScene" uid="uid://on4lpk0uhb0f" path="res://game/actors/enemy.tscn" id="2_nya0e"]
+[ext_resource type="Script" uid="uid://bav80ol1sl0ly" path="res://scripts/game/stage_data/maze/maze_grid_debug.gd" id="3_3ytx4"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_nya0e"]
 geometry_parsed_geometry_type = 1
@@ -33,3 +34,7 @@ unique_name_in_owner = true
 
 [node name="Small" type="Node3D" parent="NavigationRegion3D/Walls" unique_id=997595202]
 unique_name_in_owner = true
+
+[node name="MazeGridDebug" type="Node3D" parent="." unique_id=822524637]
+visible = false
+script = ExtResource("3_3ytx4")
