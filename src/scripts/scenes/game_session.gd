@@ -49,7 +49,7 @@ func _ready() -> void:
 	_bargaining_room.setup_room(_stage_layout, data["bargaining_room"])
 	_denial_room.setup_room(_stage_layout, data["denial_room"])
 	_depression_room.setup_room(_stage_layout, data["depression_room"])
-	_maze_room.setup_room(_stage_layout, _player)
+	_maze_room.setup_room(_stage_layout, _player, _grief_stages_stack.peek())
 	_memory_rooms.setup_rooms(_stage_layout)
 
 
@@ -120,6 +120,7 @@ func _on_acceptance_room_player_entered(_grief_stage_room: GriefStageRoom) -> vo
 
 func _on_acceptance_room_player_exited(_grief_stage_room: GriefStageRoom) -> void:
 	_acceptance_room.close_gates(false)
+	_maze_room.activate_enemy()
 
 
 func _on_grief_stage_room_chest_opened() -> void:
@@ -132,6 +133,7 @@ func _on_grief_stage_room_chest_opened() -> void:
 
 
 func _on_grief_stage_room_player_entered(grief_stage_room: GriefStageRoom) -> void:
+	_maze_room.deactivate_enemy()
 	grief_stage_room.close_gates(false)
 	grief_stage_room.materialize_chest()
 	grief_stage_room.enemy_appear()
