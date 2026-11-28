@@ -20,7 +20,6 @@ const SAVE_FILE_READABLE_PATH: String = "user://the_loop_save_game_readable.json
 @onready var _memory_rooms: MemoryRooms = %MemoryRooms
 
 @onready var _message: Message = %Message
-@onready var _debug_overlay: DebugOverlay = $UI/DebugOverlay
 
 
 var _grief_stages_stack: GriefStagesStack
@@ -50,12 +49,8 @@ func _ready() -> void:
 	_bargaining_room.setup_room(_stage_layout, data["bargaining_room"])
 	_denial_room.setup_room(_stage_layout, data["denial_room"])
 	_depression_room.setup_room(_stage_layout, data["depression_room"])
-	_maze_room.setup_room(_stage_layout, _player, _grief_stages_stack.peek())
+	_maze_room.setup_room(_stage_layout)
 	_memory_rooms.setup_rooms(_stage_layout)
-	var enemy_behaviour: EnemyBehaviour = _maze_room.get_enemy_behaviour()
-	if enemy_behaviour != null:
-		enemy_behaviour.state_changed.connect(_debug_overlay.set_enemy_state)
-		_debug_overlay.set_enemy_state(enemy_behaviour.state)
 
 
 func update_save_data() -> void:
@@ -120,12 +115,11 @@ func _on_acceptance_room_chest_opened() -> void:
 
 
 func _on_acceptance_room_player_entered(_grief_stage_room: GriefStageRoom) -> void:
-	pass
+	pass	
 
 
 func _on_acceptance_room_player_exited(_grief_stage_room: GriefStageRoom) -> void:
 	_acceptance_room.close_gates(false)
-	_maze_room.enable_enemy_ai()
 
 
 func _on_grief_stage_room_chest_opened() -> void:
@@ -134,7 +128,7 @@ func _on_grief_stage_room_chest_opened() -> void:
 
 	_message.setup_message(memory)
 	_message.setup_tip(MESSAGE_TIP)
-	_message.show_message()
+	_message.show_message()	
 
 
 func _on_grief_stage_room_player_entered(grief_stage_room: GriefStageRoom) -> void:
@@ -164,7 +158,7 @@ func _on_memory_rooms_chest_opened(chest_index: int) -> void:
 
 	_message.setup_message(memory)
 	_message.setup_tip(MESSAGE_TIP)
-	_message.show_message()
+	_message.show_message()	
 
 
 func _on_message_message_shown() -> void:

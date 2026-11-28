@@ -7,8 +7,8 @@ const WALL_BROKEN_MD_SCENE: PackedScene = preload("res://game/level/walls/wall_b
 const WALL_BROKEN_SM_SCENE: PackedScene = preload("res://game/level/walls/wall_broken_sm.tscn")
 const WALL_NORMAL_LG_SCENE: PackedScene = preload("res://game/level/walls/wall_normal_lg.tscn")
 const WALL_NORMAL_MD_SCENE: PackedScene = preload("res://game/level/walls/wall_normal_md.tscn")
-const MAZE_DENIAL_SCENE: PackedScene = preload("res://game/actors/enemy/enemy_behaviour/maze/maze_denial.tscn")
 
+@onready var _navigation_region: NavigationRegion3D = %NavigationRegion3D
 @onready var _blocks: Node3D = %Blocks
 @onready var _border_walls: Node3D = %Border
 @onready var _medium_walls: Node3D = %Medium
@@ -16,7 +16,7 @@ const MAZE_DENIAL_SCENE: PackedScene = preload("res://game/actors/enemy/enemy_be
 @onready var _enemy: Enemy = %Enemy
 
 
-func setup_room(stage_layout: StageLayout, player: Player, grief_stage: GriefStagesStack.GriefStages) -> void:
+func setup_room(stage_layout: StageLayout) -> void:
 	for index: int in stage_layout.maze_floor_transforms.size():
 		var block: Node3D = FLOOR_SCENE.instantiate() as Node3D
 		block.name = "Floor%d" % (index + 1)
@@ -35,30 +35,12 @@ func setup_room(stage_layout: StageLayout, player: Player, grief_stage: GriefSta
 			var wall_instance: Node3D = _wall_scene(wall).instantiate() as Node3D
 			wall_instance.name = "Wall%d_%d" % [index + 1, stack_index + 1]
 			wall_instance.transform = wall.transform
-			wall_instance.position.y += float(stack_index) * stage_layout.CELL_SIZE
+			wall_instance.position.y += float(stack_index) * stage_layout.cell_size
 			wall_parent.add_child(wall_instance)
 
 	_enemy.position = stage_layout.maze_enemy_transform.origin
-	
-	if grief_stage == GriefStagesStack.GriefStages.DENIAL:
-		var graph: MazePathGraph = MazePathGraph.new(stage_layout)
-		var behaviour: MazeDenial = MAZE_DENIAL_SCENE.instantiate() as MazeDenial
-		_enemy.add_child(behaviour)
-		_enemy.ai_behaviour = behaviour
-		behaviour.setup_maze(_enemy, player, graph)
-		behaviour.set_physics_process(false)
-
+	_navigation_region.bake_navigation_mesh(false)
 	SceneRandomizer.randomize_scene(self, stage_layout.session_seed)
-
-
-func enable_enemy_ai() -> void:
-	if _enemy.ai_behaviour == null:
-		return
-	_enemy.ai_behaviour.set_physics_process(true)
-
-
-func get_enemy_behaviour() -> EnemyBehaviour:
-	return _enemy.ai_behaviour
 
 
 func _wall_scene(wall: MazeWall) -> PackedScene:

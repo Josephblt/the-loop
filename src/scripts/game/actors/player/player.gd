@@ -9,7 +9,7 @@ signal resumed
 
 
 const DEFAULT_RUN_SPEED: float = 8.0
-const DEFAULT_WALK_SPEED: float = 25.0
+const DEFAULT_WALK_SPEED: float = 2.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
 
@@ -25,9 +25,6 @@ var _mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
 var _run_speed: float = DEFAULT_RUN_SPEED
 var _speed: float = DEFAULT_RUN_SPEED
 var _walk_speed: float = DEFAULT_WALK_SPEED
-var movement_speed: float:
-	get:
-		return _speed
 
 
 func _ready() -> void:
