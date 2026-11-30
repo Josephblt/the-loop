@@ -145,7 +145,7 @@ func _add_wall(cell: Vector2i, direction: Vector2i) -> void:
 		stack_count = 2
 	else:
 		wall_size = MazeWall.WallSize.MEDIUM
-		if _denial_carver != null and not _memory_room_cells.has(neighbour) and _randomizer.randf() < 0.12:
+		if _can_use_small_wall(cell, neighbour) and _randomizer.randf() < 0.12:
 			wall_size = MazeWall.WallSize.SMALL
 
 	var wall_type: MazeWall.WallType = MazeWall.WallType.NORMAL
@@ -159,6 +159,14 @@ func _add_wall(cell: Vector2i, direction: Vector2i) -> void:
 
 func _has_carver() -> bool:
 	return _denial_carver != null or _depression_carver != null
+
+
+func _can_use_small_wall(cell: Vector2i, neighbour: Vector2i) -> bool:
+	if _denial_carver != null:
+		return not _memory_room_cells.has(neighbour)
+	if _depression_carver != null:
+		return _depression_carver.is_fill_edge(cell, neighbour)
+	return false
 
 
 func _has_passage(cell: Vector2i, neighbour: Vector2i) -> bool:

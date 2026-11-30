@@ -43,6 +43,10 @@ func has_passage(cell: Vector2i, neighbour: Vector2i) -> bool:
 	return _fill_carver.has_passage(cell, neighbour)
 
 
+func is_fill_edge(cell: Vector2i, neighbour: Vector2i) -> bool:
+	return _fill_cells.has(cell) and _fill_cells.has(neighbour)
+
+
 func _wind_path(center: Vector2i, entrance: Vector2i, index: int, maze_size: int) -> Vector2i:
 	if not _can_wind(entrance):
 		push_warning("Depression memory path entrance is blocked")
