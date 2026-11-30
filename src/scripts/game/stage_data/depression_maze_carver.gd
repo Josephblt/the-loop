@@ -35,6 +35,8 @@ func _init(floor_cells: Array[Vector2i], memory_centers: Array[Vector2i], memory
 	_lane_carver = DenialMazeCarver.new(lane_floor_cells, maze_seed)
 	for index: int in memory_centers.size():
 		_wind_path(memory_centers[index], memory_entrances[index], index, maze_size)
+	if OS.is_debug_build():
+		_print_memory_path_lengths(memory_centers.size())
 	_fill_segregated_areas(maze_seed)
 
 
@@ -51,6 +53,15 @@ func has_passage(cell: Vector2i, neighbour: Vector2i) -> bool:
 	if _path_cells.has(cell) or _path_cells.has(neighbour):
 		return false
 	return _fill_carver.has_passage(cell, neighbour)
+
+
+func _print_memory_path_lengths(room_count: int) -> void:
+	var lengths: Dictionary = {}
+	for cell: Vector2i in _path_owners:
+		var owner: int = int(_path_owners[cell])
+		lengths[owner] = int(lengths.get(owner, 0)) + 1
+	for index: int in room_count:
+		print("Depression memory path ", index + 1, " length: ", int(lengths.get(index, 0)), " cells")
 
 
 func _fill_segregated_areas(maze_seed: int) -> void:
