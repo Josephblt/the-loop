@@ -19,6 +19,8 @@ var depression_debug_cells: Dictionary:
 var _reserved_cells: Dictionary = {}
 var _memory_room_cells: Dictionary = {}
 var _memory_room_passages: Dictionary = {}
+var _memory_room_centers: Array[Vector2i] = []
+var _memory_room_entrances: Array[Vector2i] = []
 var _floor_cells: Array[Vector2i] = []
 var _stage_layout: StageLayout
 var _denial_carver: DenialMazeCarver
@@ -36,10 +38,7 @@ func _init(stage_layout: StageLayout, maze_seed: int, grief_stage: GriefStagesSt
 	if grief_stage == GriefStagesStack.GriefStages.DENIAL:
 		_denial_carver = DenialMazeCarver.new(_floor_cells, maze_seed)
 	elif grief_stage == GriefStagesStack.GriefStages.DEPRESSION:
-		var memory_entrances: Array[Vector2i] = []
-		for entrance: Vector2i in _memory_room_passages.values():
-			memory_entrances.append(entrance)
-		_depression_carver = DepressionMazeCarver.new(_floor_cells, memory_entrances, maze_seed)
+		_depression_carver = DepressionMazeCarver.new(_floor_cells, _memory_room_centers, _memory_room_entrances, _stage_layout.maze_size, maze_seed)
 		_depression_debug_cells = _depression_carver.debug_cells
 	_calculate_walls()
 
@@ -96,7 +95,10 @@ func _reserve_memory_room_passages() -> void:
 		var center: Vector2i = _world_to_cell(room_transform.origin)
 		var stair_direction: Vector3 = room_transform.basis.inverse() * Vector3.BACK
 		var direction: Vector2i = Vector2i(roundi(stair_direction.x), roundi(stair_direction.z))
-		_memory_room_passages[center + direction * half_size] = center + direction * (half_size + 1)
+		var entrance: Vector2i = center + direction * (half_size + 1)
+		_memory_room_passages[center + direction * half_size] = entrance
+		_memory_room_centers.append(center)
+		_memory_room_entrances.append(entrance)
 
 
 func _calculate_floor_transforms() -> void:
