@@ -5,7 +5,6 @@ const DEPRESSION_MIN_RADIUS_RATIO: float = 0.28
 const DEPRESSION_MAX_RADIUS_RATIO: float = 0.38
 const DEPRESSION_SECTOR_FRACTION: float = 0.3
 const DEPRESSION_MIN_SPACING: int = 18
-const DEPRESSION_CROSS_CLEARANCE: int = 4
 
 
 var _randomizer: RandomNumberGenerator
@@ -110,20 +109,10 @@ func _room_is_available(position: Vector2i) -> bool:
 	var bounds: Rect2i = _room_bounds(position)
 	if bounds.intersects(_acceptance_room_border()):
 		return false
-	if _grief_stage == GriefStagesStack.GriefStages.DEPRESSION and _intersects_depression_cross(bounds):
-		return false
 	for approach: Rect2i in _gate_approaches():
 		if bounds.intersects(approach):
 			return false
 	return true
-
-
-func _intersects_depression_cross(bounds: Rect2i) -> bool:
-	var center: int = int(_stage_layout.maze_size / 2.0)
-	var half_width: int = int(DepressionMazeCarver.LANE_WIDTH / 2.0)
-	var horizontal: Rect2i = Rect2i(0, center - half_width, _stage_layout.maze_size, DepressionMazeCarver.LANE_WIDTH)
-	var vertical: Rect2i = Rect2i(center - half_width, 0, DepressionMazeCarver.LANE_WIDTH, _stage_layout.maze_size)
-	return bounds.intersects(horizontal.grow(DEPRESSION_CROSS_CLEARANCE)) or bounds.intersects(vertical.grow(DEPRESSION_CROSS_CLEARANCE))
 
 
 func _overlaps_room(candidate: Vector2i, selected: Array[Vector2i]) -> bool:
