@@ -9,7 +9,6 @@ const MEMORY_COLORS: Array[Color] = [
 	Color(0.2, 1.0, 0.4, 0.8),
 	Color(0.2, 0.5, 1.0, 0.8),
 ]
-const FILL_COLOR: Color = Color(0.55, 0.55, 0.55, 0.45)
 
 
 func setup(debug_cells: Dictionary, maze_size: int, cell_size: float) -> void:
@@ -27,7 +26,7 @@ func setup(debug_cells: Dictionary, maze_size: int, cell_size: float) -> void:
 	debug_mesh.surface_end()
 	mesh = debug_mesh
 
-	print("Depression maze colors: memory paths cyan/yellow/purple/green/blue; fill gray; isolated areas use darker distinct colors")
+	print("Depression memory paths: cyan/yellow/purple/green/blue")
 
 
 func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze_size: int, cell_size: float) -> void:
@@ -50,10 +49,6 @@ func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze
 
 
 func _region_color(region: Vector2i) -> Color:
-	if region.x == 0:
-		if region.y < MEMORY_COLORS.size():
-			return MEMORY_COLORS[region.y]
-		return Color.from_hsv(fposmod(float(region.y) * 0.618034, 1.0), 0.85, 1.0, 0.8)
-	if region.x == 2:
-		return Color.from_hsv(fposmod(float(region.y) * 0.618034, 1.0), 0.9, 0.65, 0.85)
-	return FILL_COLOR
+	if region.y < MEMORY_COLORS.size():
+		return MEMORY_COLORS[region.y]
+	return Color.from_hsv(fposmod(float(region.y) * 0.618034, 1.0), 0.85, 1.0, 0.8)
