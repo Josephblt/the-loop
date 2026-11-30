@@ -27,7 +27,7 @@ func setup(debug_cells: Dictionary, maze_size: int, cell_size: float) -> void:
 	debug_mesh.surface_end()
 	mesh = debug_mesh
 
-	print("Depression gate cross: cyan; memory spirals: separate colors; joins: red")
+	print("Depression gate cross: cyan; memory spirals: separate colors; fill areas: muted colors; joins: red")
 
 
 func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze_size: int, cell_size: float) -> void:
@@ -43,6 +43,8 @@ func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze
 		color = PATH_COLORS[region.y % PATH_COLORS.size()]
 	elif region.x == 2:
 		color = CONNECTION_COLOR
+	elif region.x == 3:
+		color = Color.from_hsv(fposmod(float(region.y) * 0.618034 + 0.12, 1.0), 0.4, 0.55, 0.75)
 	debug_mesh.surface_set_color(color)
 	debug_mesh.surface_add_vertex(northwest)
 	debug_mesh.surface_add_vertex(northeast)

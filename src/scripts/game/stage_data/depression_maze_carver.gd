@@ -2,6 +2,7 @@ class_name DepressionMazeCarver
 
 
 const LANE_WIDTH: int = 7
+const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 var _cells: Dictionary = {}
 var _lane_cells: Dictionary = {}
@@ -13,9 +14,14 @@ var debug_cells: Dictionary:
 	get:
 		return _debug_cells
 var _lane_carver: DenialMazeCarver
+var _fill_carver: DenialMazeCarver
+var _randomizer: RandomNumberGenerator = RandomNumberGenerator.new()
+var _area_connections: Dictionary = {}
+var _join_cells: Array[Vector2i] = []
 
 
 func _init(floor_cells: Array[Vector2i], memory_centers: Array[Vector2i], memory_entrances: Array[Vector2i], maze_size: int, maze_seed: int) -> void:
+	_randomizer.seed = maze_seed
 	var center: int = int(maze_size / 2.0)
 	var half_width: int = int(LANE_WIDTH / 2.0)
 	var lane_floor_cells: Array[Vector2i] = []
@@ -29,6 +35,7 @@ func _init(floor_cells: Array[Vector2i], memory_centers: Array[Vector2i], memory
 	_lane_carver = DenialMazeCarver.new(lane_floor_cells, maze_seed)
 	for index: int in memory_centers.size():
 		_wind_path(memory_centers[index], memory_entrances[index], index, maze_size)
+	_fill_segregated_areas(maze_seed)
 
 
 func has_passage(cell: Vector2i, neighbour: Vector2i) -> bool:
@@ -43,7 +50,95 @@ func has_passage(cell: Vector2i, neighbour: Vector2i) -> bool:
 		return _lane_carver.has_passage(cell, neighbour)
 	if _path_cells.has(cell) or _path_cells.has(neighbour):
 		return false
-	return true
+	return _fill_carver.has_passage(cell, neighbour)
+
+
+func _fill_segregated_areas(maze_seed: int) -> void:
+	var remaining: Array[Vector2i] = []
+	var remaining_cells: Dictionary = {}
+	for cell: Vector2i in _cells:
+		if _lane_cells.has(cell) or _path_cells.has(cell):
+			continue
+		remaining.append(cell)
+		remaining_cells[cell] = true
+	_fill_carver = DenialMazeCarver.new(remaining, maze_seed + 1)
+	for cell: Vector2i in _debug_cells:
+		var region: Vector2i = _debug_cells[cell]
+		if region.x == 2:
+			_join_cells.append(cell)
+	var visited: Dictionary = {}
+	var area_index: int = 0
+	for start: Vector2i in remaining:
+		if visited.has(start):
+			continue
+		var exits: Array[Vector4i] = _collect_area(start, area_index, remaining_cells, visited)
+		if exits.is_empty():
+			push_warning("Depression fill area has no connection to the main paths")
+			continue
+		_open_area_exit(exits)
+		area_index += 1
+
+
+func _collect_area(start: Vector2i, area_index: int, remaining: Dictionary, visited: Dictionary) -> Array[Vector4i]:
+	var queue: Array[Vector2i] = [start]
+	var exits: Array[Vector4i] = []
+	visited[start] = true
+	var head: int = 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		_debug_cells[cell] = Vector2i(3, area_index)
+		for direction: Vector2i in DIRECTIONS:
+			var neighbour: Vector2i = cell + direction
+			if remaining.has(neighbour) and not visited.has(neighbour):
+				visited[neighbour] = true
+				queue.append(neighbour)
+			elif _lane_cells.has(neighbour) or _path_cells.has(neighbour):
+				exits.append(Vector4i(cell.x, cell.y, neighbour.x, neighbour.y))
+	return exits
+
+
+func _open_area_exit(exits: Array[Vector4i]) -> void:
+	var candidates: Array[Vector4i] = []
+	var minimum_count: int = 1000000
+	for exit: Vector4i in exits:
+		var target: Vector2i = Vector2i(exit.z, exit.w)
+		if not _path_owners.has(target):
+			continue
+		var count: int = int(_area_connections.get(_path_owners[target], 0))
+		if count < minimum_count:
+			candidates.clear()
+			minimum_count = count
+		if count == minimum_count:
+			candidates.append(exit)
+	if candidates.is_empty():
+		candidates = exits
+	var exit: Vector4i = _most_spaced_exit(candidates)
+	var from: Vector2i = Vector2i(exit.x, exit.y)
+	var to: Vector2i = Vector2i(exit.z, exit.w)
+	_path_edges[_edge(from, to)] = true
+	_debug_cells[from] = Vector2i(2, 0)
+	_debug_cells[to] = Vector2i(2, 0)
+	_join_cells.append(to)
+	if _path_owners.has(to):
+		var owner: int = int(_path_owners[to])
+		_area_connections[owner] = int(_area_connections.get(owner, 0)) + 1
+
+
+func _most_spaced_exit(exits: Array[Vector4i]) -> Vector4i:
+	var best: Array[Vector4i] = []
+	var best_distance: int = -1
+	for exit: Vector4i in exits:
+		var target: Vector2i = Vector2i(exit.z, exit.w)
+		var nearest: int = 1000000
+		for join: Vector2i in _join_cells:
+			nearest = mini(nearest, target.distance_squared_to(join))
+		if nearest > best_distance:
+			best.clear()
+			best_distance = nearest
+		if nearest == best_distance:
+			best.append(exit)
+	return best[_randomizer.randi_range(0, best.size() - 1)]
 
 
 func _wind_path(center: Vector2i, entrance: Vector2i, index: int, maze_size: int) -> void:
