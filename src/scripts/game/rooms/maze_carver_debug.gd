@@ -3,6 +3,7 @@ extends MeshInstance3D
 
 
 const LANE_COLOR: Color = Color(0.1, 0.9, 1.0, 0.65)
+const CONNECTION_COLOR: Color = Color(1.0, 0.05, 0.05, 0.95)
 const PATH_COLORS: Array[Color] = [
 	Color(1.0, 0.75, 0.1, 0.8),
 	Color(0.9, 0.25, 0.9, 0.8),
@@ -26,7 +27,7 @@ func setup(debug_cells: Dictionary, maze_size: int, cell_size: float) -> void:
 	debug_mesh.surface_end()
 	mesh = debug_mesh
 
-	print("Depression gate cross: cyan; memory spirals: separate colors")
+	print("Depression gate cross: cyan; memory spirals: separate colors; joins: red")
 
 
 func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze_size: int, cell_size: float) -> void:
@@ -40,6 +41,8 @@ func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze
 	var color: Color = LANE_COLOR
 	if region.x == 0:
 		color = PATH_COLORS[region.y % PATH_COLORS.size()]
+	elif region.x == 2:
+		color = CONNECTION_COLOR
 	debug_mesh.surface_set_color(color)
 	debug_mesh.surface_add_vertex(northwest)
 	debug_mesh.surface_add_vertex(northeast)
