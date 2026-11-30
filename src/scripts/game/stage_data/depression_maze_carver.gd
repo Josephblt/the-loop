@@ -7,6 +7,10 @@ var _cells: Dictionary = {}
 var _open_edges: Dictionary = {}
 var _memory_path_cells: Dictionary = {}
 var _memory_entrances: Dictionary = {}
+var _debug_cells: Dictionary = {}
+var debug_cells: Dictionary:
+	get:
+		return _debug_cells
 var _randomizer: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -35,6 +39,7 @@ func _grow_memory_paths(memory_entrances: Array[Vector2i]) -> void:
 		owners[entrance] = tips.size()
 		_memory_path_cells[entrance] = true
 		_memory_entrances[entrance] = true
+		_debug_cells[entrance] = Vector2i(0, tips.size())
 		tips.append(entrance)
 		origins.append(entrance)
 
@@ -58,6 +63,7 @@ func _grow_memory_paths(memory_entrances: Array[Vector2i]) -> void:
 				continue
 			owners[next_cell] = index
 			_memory_path_cells[next_cell] = true
+			_debug_cells[next_cell] = Vector2i(0, index)
 			tips[index] = next_cell
 			growing = true
 
@@ -120,6 +126,8 @@ func _fill_remaining_cells(floor_cells: Array[Vector2i]) -> void:
 				assigned[neighbour] = true
 				component_cells[neighbour] = true
 				component.append(neighbour)
+		for cell: Vector2i in component:
+			_debug_cells[cell] = Vector2i(1, 0)
 		_carve_filler_component(component, component_cells)
 
 
@@ -152,12 +160,35 @@ func _carve_filler_component(component: Array[Vector2i], component_cells: Dictio
 
 func _connect_isolated_areas(floor_cells: Array[Vector2i]) -> void:
 	var components: Dictionary = _components(floor_cells)
+	_mark_isolated_areas(components, floor_cells)
 	while not components.is_empty():
 		var bridge: Vector4i = _find_bridge(floor_cells, components)
 		if bridge.x < 0:
 			return
 		_open_edges[bridge] = true
 		components = _components(floor_cells)
+
+
+func _mark_isolated_areas(components: Dictionary, floor_cells: Array[Vector2i]) -> void:
+	if components.is_empty():
+		return
+	var component_sizes: Dictionary = {}
+	for component: int in components.values():
+		component_sizes[component] = int(component_sizes.get(component, 0)) + 1
+	var main_component: int = -1
+	var main_size: int = 0
+	for component: int in component_sizes:
+		if int(component_sizes[component]) > main_size:
+			main_component = component
+			main_size = int(component_sizes[component])
+	var isolated_ids: Dictionary = {}
+	for cell: Vector2i in floor_cells:
+		var component: int = int(components[cell])
+		if component == main_component or _memory_path_cells.has(cell):
+			continue
+		if not isolated_ids.has(component):
+			isolated_ids[component] = isolated_ids.size()
+		_debug_cells[cell] = Vector2i(2, int(isolated_ids[component]))
 
 
 func _components(floor_cells: Array[Vector2i]) -> Dictionary:
