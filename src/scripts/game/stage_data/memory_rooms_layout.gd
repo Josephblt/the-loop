@@ -1,6 +1,12 @@
 class_name MemoryRoomsLayout
 
 
+const DEPRESSION_MIN_RADIUS_RATIO: float = 0.28
+const DEPRESSION_MAX_RADIUS_RATIO: float = 0.38
+const DEPRESSION_SECTOR_FRACTION: float = 0.3
+const DEPRESSION_MIN_SPACING: int = 14
+
+
 var _randomizer: RandomNumberGenerator
 var _stage_layout: StageLayout
 var _grief_stage: GriefStagesStack.GriefStages
@@ -28,6 +34,8 @@ func calculate_transforms() -> Array[Transform3D]:
 
 
 func _room_positions(room_count: int) -> Array[Vector2i]:
+	if _grief_stage == GriefStagesStack.GriefStages.DEPRESSION:
+		return _depression_room_positions(room_count)
 	var candidates: Array[Vector2i] = _room_candidates()
 	ArrayRandomizer.shuffle(candidates, _randomizer)
 	var selected: Array[Vector2i] = []
@@ -38,6 +46,50 @@ func _room_positions(room_count: int) -> Array[Vector2i]:
 		if selected.size() == room_count:
 			break
 	return selected
+
+
+func _depression_room_positions(room_count: int) -> Array[Vector2i]:
+	if room_count <= 0:
+		return []
+	var available: Array[Vector2i] = _room_candidates()
+	var center: Vector2 = Vector2.ONE * float(int(_stage_layout.maze_size / 2.0))
+	var minimum_radius: float = float(_stage_layout.maze_size) * DEPRESSION_MIN_RADIUS_RATIO
+	var maximum_radius: float = float(_stage_layout.maze_size) * DEPRESSION_MAX_RADIUS_RATIO
+	var sector_step: float = TAU / float(room_count)
+	for _attempt: int in 64:
+		var phase: float = _randomizer.randf_range(0.0, sector_step)
+		var selected: Array[Vector2i] = []
+		for sector: int in room_count:
+			var angle: float = phase + float(sector) * sector_step
+			var candidates: Array[Vector2i] = _sector_candidates(available, center, minimum_radius, maximum_radius, angle, sector_step)
+			ArrayRandomizer.shuffle(candidates, _randomizer)
+			for candidate: Vector2i in candidates:
+				if _has_room_spacing(candidate, selected):
+					selected.append(candidate)
+					break
+		if selected.size() == room_count:
+			return selected
+	push_warning("Could not place all Depression memory rooms in radial sectors")
+	return []
+
+
+func _sector_candidates(available: Array[Vector2i], center: Vector2, minimum_radius: float, maximum_radius: float, angle: float, sector_step: float) -> Array[Vector2i]:
+	var candidates: Array[Vector2i] = []
+	for cell: Vector2i in available:
+		var offset: Vector2 = Vector2(cell) - center
+		var radius: float = offset.length()
+		if radius < minimum_radius or radius > maximum_radius:
+			continue
+		if absf(wrapf(offset.angle() - angle, -PI, PI)) <= sector_step * DEPRESSION_SECTOR_FRACTION:
+			candidates.append(cell)
+	return candidates
+
+
+func _has_room_spacing(candidate: Vector2i, selected: Array[Vector2i]) -> bool:
+	for position: Vector2i in selected:
+		if candidate.distance_squared_to(position) < DEPRESSION_MIN_SPACING * DEPRESSION_MIN_SPACING:
+			return false
+	return true
 
 
 func _room_candidates() -> Array[Vector2i]:
