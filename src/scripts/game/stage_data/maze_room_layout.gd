@@ -16,7 +16,8 @@ var _memory_room_cells: Dictionary = {}
 var _memory_room_passages: Dictionary = {}
 var _floor_cells: Array[Vector2i] = []
 var _stage_layout: StageLayout
-var _carver: DenialMazeCarver
+var _denial_carver: DenialMazeCarver
+var _depression_carver: DepressionMazeCarver
 var _randomizer: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -28,7 +29,12 @@ func _init(stage_layout: StageLayout, maze_seed: int, grief_stage: GriefStagesSt
 	_reserve_memory_room_passages()
 	_calculate_floor_transforms()
 	if grief_stage == GriefStagesStack.GriefStages.DENIAL:
-		_carver = DenialMazeCarver.new(_floor_cells, maze_seed)
+		_denial_carver = DenialMazeCarver.new(_floor_cells, maze_seed)
+	elif grief_stage == GriefStagesStack.GriefStages.DEPRESSION:
+		var memory_entrances: Array[Vector2i] = []
+		for entrance: Vector2i in _memory_room_passages.values():
+			memory_entrances.append(entrance)
+		_depression_carver = DepressionMazeCarver.new(_floor_cells, memory_entrances, maze_seed)
 	_calculate_walls()
 
 
@@ -103,9 +109,9 @@ func _calculate_walls() -> void:
 			_add_wall(cell, Vector2i.UP)
 		if cell.x == 0 or _memory_room_cells.has(cell + Vector2i.LEFT):
 			_add_wall(cell, Vector2i.LEFT)
-		if _carver != null or cell.x == _stage_layout.maze_size - 1 or _memory_room_cells.has(cell + Vector2i.RIGHT):
+		if _has_carver() or cell.x == _stage_layout.maze_size - 1 or _memory_room_cells.has(cell + Vector2i.RIGHT):
 			_add_wall(cell, Vector2i.RIGHT)
-		if _carver != null or cell.y == _stage_layout.maze_size - 1 or _memory_room_cells.has(cell + Vector2i.DOWN):
+		if _has_carver() or cell.y == _stage_layout.maze_size - 1 or _memory_room_cells.has(cell + Vector2i.DOWN):
 			_add_wall(cell, Vector2i.DOWN)
 
 
@@ -117,7 +123,7 @@ func _add_wall(cell: Vector2i, direction: Vector2i) -> void:
 		return
 	if _is_inside(neighbour) and _is_reserved(neighbour) and not _memory_room_cells.has(neighbour):
 		return
-	if _carver != null and _is_inside(neighbour) and _carver.has_passage(cell, neighbour):
+	if _is_inside(neighbour) and _has_passage(cell, neighbour):
 		return
 
 	var stack_count: int = 1
@@ -126,16 +132,28 @@ func _add_wall(cell: Vector2i, direction: Vector2i) -> void:
 		stack_count = 2
 	else:
 		wall_size = MazeWall.WallSize.MEDIUM
-		if _carver != null and not _memory_room_cells.has(neighbour) and _randomizer.randf() < 0.12:
+		if _denial_carver != null and not _memory_room_cells.has(neighbour) and _randomizer.randf() < 0.12:
 			wall_size = MazeWall.WallSize.SMALL
 
 	var wall_type: MazeWall.WallType = MazeWall.WallType.NORMAL
 	if _is_inside(neighbour):
 		wall_type = MazeWall.WallType.BROKEN
-		if wall_size == MazeWall.WallSize.MEDIUM and _carver != null and _randomizer.randf() < 0.5:
+		if wall_size == MazeWall.WallSize.MEDIUM and _has_carver() and _randomizer.randf() < 0.5:
 			wall_type = MazeWall.WallType.NORMAL
 
 	_walls.append(MazeWall.new(_wall_transform(cell, direction), wall_type, wall_size, stack_count))
+
+
+func _has_carver() -> bool:
+	return _denial_carver != null or _depression_carver != null
+
+
+func _has_passage(cell: Vector2i, neighbour: Vector2i) -> bool:
+	if _denial_carver != null:
+		return _denial_carver.has_passage(cell, neighbour)
+	if _depression_carver != null:
+		return _depression_carver.has_passage(cell, neighbour)
+	return false
 
 
 func _wall_transform(cell: Vector2i, direction: Vector2i) -> Transform3D:
