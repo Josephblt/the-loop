@@ -3,6 +3,13 @@ extends MeshInstance3D
 
 
 const LANE_COLOR: Color = Color(0.1, 0.9, 1.0, 0.65)
+const PATH_COLORS: Array[Color] = [
+	Color(1.0, 0.75, 0.1, 0.8),
+	Color(0.9, 0.25, 0.9, 0.8),
+	Color(0.2, 1.0, 0.3, 0.8),
+	Color(1.0, 0.3, 0.2, 0.8),
+	Color(0.3, 0.5, 1.0, 0.8),
+]
 
 
 func setup(debug_cells: Dictionary, maze_size: int, cell_size: float) -> void:
@@ -15,14 +22,14 @@ func setup(debug_cells: Dictionary, maze_size: int, cell_size: float) -> void:
 	var debug_mesh: ImmediateMesh = ImmediateMesh.new()
 	debug_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
 	for cell: Vector2i in debug_cells:
-		_add_cell(debug_mesh, cell, maze_size, cell_size)
+		_add_cell(debug_mesh, cell, debug_cells[cell], maze_size, cell_size)
 	debug_mesh.surface_end()
 	mesh = debug_mesh
 
-	print("Depression gate cross: cyan")
+	print("Depression gate cross: cyan; memory spirals: separate colors")
 
 
-func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, maze_size: int, cell_size: float) -> void:
+func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, region: Vector2i, maze_size: int, cell_size: float) -> void:
 	var center_cell: int = int(maze_size / 2.0)
 	var center: Vector3 = Vector3(float(cell.x - center_cell) * cell_size, 0.6, float(cell.y - center_cell) * cell_size)
 	var half_size: float = cell_size * 0.45
@@ -30,7 +37,10 @@ func _add_cell(debug_mesh: ImmediateMesh, cell: Vector2i, maze_size: int, cell_s
 	var northeast: Vector3 = center + Vector3(half_size, 0.0, -half_size)
 	var southeast: Vector3 = center + Vector3(half_size, 0.0, half_size)
 	var southwest: Vector3 = center + Vector3(-half_size, 0.0, half_size)
-	debug_mesh.surface_set_color(LANE_COLOR)
+	var color: Color = LANE_COLOR
+	if region.x == 0:
+		color = PATH_COLORS[region.y % PATH_COLORS.size()]
+	debug_mesh.surface_set_color(color)
 	debug_mesh.surface_add_vertex(northwest)
 	debug_mesh.surface_add_vertex(northeast)
 	debug_mesh.surface_add_vertex(southeast)

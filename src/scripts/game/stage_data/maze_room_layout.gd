@@ -36,7 +36,16 @@ func _init(stage_layout: StageLayout, maze_seed: int, grief_stage: GriefStagesSt
 	if grief_stage == GriefStagesStack.GriefStages.DENIAL:
 		_denial_carver = DenialMazeCarver.new(_floor_cells, maze_seed)
 	elif grief_stage == GriefStagesStack.GriefStages.DEPRESSION:
-		_depression_carver = DepressionMazeCarver.new(_floor_cells, _stage_layout.maze_size, maze_seed)
+		var centers: Array[Vector2i] = []
+		var entrances: Array[Vector2i] = []
+		for room_transform: Transform3D in _stage_layout.memory_room_transforms:
+			var center: Vector2i = _world_to_cell(room_transform.origin)
+			var half_size: int = int(_stage_layout.memory_room_size / 2.0)
+			var stair_direction: Vector3 = room_transform.basis.inverse() * Vector3.BACK
+			var direction: Vector2i = Vector2i(roundi(stair_direction.x), roundi(stair_direction.z))
+			centers.append(center)
+			entrances.append(center + direction * (half_size + 1))
+		_depression_carver = DepressionMazeCarver.new(_floor_cells, centers, entrances, _stage_layout.maze_size, maze_seed)
 		_depression_debug_cells = _depression_carver.debug_cells
 	_calculate_walls()
 
