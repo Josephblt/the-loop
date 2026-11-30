@@ -3,10 +3,12 @@ class_name MemoryRoomsLayout
 
 var _randomizer: RandomNumberGenerator
 var _stage_layout: StageLayout
+var _grief_stage: GriefStagesStack.GriefStages
 
 
-func _init(stage_layout: StageLayout) -> void:
+func _init(stage_layout: StageLayout, grief_stage: GriefStagesStack.GriefStages) -> void:
 	_stage_layout = stage_layout
+	_grief_stage = grief_stage
 	_randomizer = RandomNumberGenerator.new()
 	_randomizer.seed = stage_layout.session_seed
 
@@ -55,10 +57,20 @@ func _room_is_available(position: Vector2i) -> bool:
 	var bounds: Rect2i = _room_bounds(position)
 	if bounds.intersects(_acceptance_room_border()):
 		return false
+	if _grief_stage == GriefStagesStack.GriefStages.DEPRESSION and _intersects_depression_cross(bounds):
+		return false
 	for approach: Rect2i in _gate_approaches():
 		if bounds.intersects(approach):
 			return false
 	return true
+
+
+func _intersects_depression_cross(bounds: Rect2i) -> bool:
+	var center: int = int(_stage_layout.maze_size / 2.0)
+	var half_width: int = int(DepressionMazeCarver.LANE_WIDTH / 2.0)
+	var horizontal: Rect2i = Rect2i(0, center - half_width, _stage_layout.maze_size, DepressionMazeCarver.LANE_WIDTH)
+	var vertical: Rect2i = Rect2i(center - half_width, 0, DepressionMazeCarver.LANE_WIDTH, _stage_layout.maze_size)
+	return bounds.intersects(horizontal.grow(1)) or bounds.intersects(vertical.grow(1))
 
 
 func _overlaps_room(candidate: Vector2i, selected: Array[Vector2i]) -> bool:
