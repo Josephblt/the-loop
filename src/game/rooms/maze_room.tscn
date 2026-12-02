@@ -11,6 +11,7 @@ filter_ledge_spans = true
 
 [node name="MazeRoom" type="Node3D" unique_id=1279004019]
 script = ExtResource("1_maze_room")
+show_depression_carver_debug = false
 
 [node name="Enemy" parent="." unique_id=1458459918 instance=ExtResource("2_nya0e")]
 unique_name_in_owner = true

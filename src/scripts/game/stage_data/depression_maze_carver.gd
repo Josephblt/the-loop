@@ -1,7 +1,7 @@
 class_name DepressionMazeCarver
 
 
-const MEMORY_PATH_LENGTH: int = 71
+const MEMORY_PATH_LENGTH: int = 25
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 var _cells: Dictionary = {}

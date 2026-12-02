@@ -8,8 +8,9 @@ signal paused
 signal resumed
 
 
-const DEFAULT_RUN_SPEED: float = 8.0
-const DEFAULT_WALK_SPEED: float = 2.0
+const FAST_SPEED: float = 16.0
+const NORMAL_SPEED: float = 8.0
+const SLOW_SPEED: float = 1.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
 
@@ -22,9 +23,7 @@ var _interacting: bool = false
 var _look_x: float = 0.0
 var _look_y: float = 0.0
 var _mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
-var _run_speed: float = DEFAULT_RUN_SPEED
-var _speed: float = DEFAULT_RUN_SPEED
-var _walk_speed: float = DEFAULT_WALK_SPEED
+var _speed: float = NORMAL_SPEED
 
 
 func _ready() -> void:
@@ -59,17 +58,18 @@ func _handle_gravity(delta: float) -> void:
 
 
 func _handle_jump() -> void:
-	if Input.is_action_just_pressed("Jump"):
+	if Input.is_action_pressed("Jump"):
 		velocity.y = JUMP_VELOCITY
 	# if Input.is_action_just_pressed("Jump") and is_on_floor():
 	# 	velocity.y = JUMP_VELOCITY
 
 
 func _handle_speed() -> void:
-	if Input.is_action_pressed("Walk"):
-		_speed = _walk_speed
-	if Input.is_action_just_released("Walk"):
-		_speed = _run_speed
+	_speed = NORMAL_SPEED
+	if Input.is_action_pressed("Ease"):
+		_speed = SLOW_SPEED
+	if Input.is_action_pressed("Run"):
+		_speed = FAST_SPEED
 
 
 func _handle_movement() -> void:
@@ -146,19 +146,3 @@ func pause():
 func resume():
 	_controls_locked = false
 	resumed.emit()
-
-
-func _on_settings_dialog_mouse_sensitivity_changed(value: float) -> void:
-	_mouse_sensitivity = value
-
-
-func _on_settings_dialog_run_speed_changed(value: float) -> void:
-	_run_speed = value
-	if not Input.is_action_pressed("Walk"):
-		_speed = _run_speed
-
-
-func _on_settings_dialog_walk_speed_changed(value: float) -> void:
-	_walk_speed = value
-	if Input.is_action_pressed("Walk"):
-		_speed = _walk_speed

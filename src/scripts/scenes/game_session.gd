@@ -52,6 +52,8 @@ func _ready() -> void:
 	_maze_room.setup_room(_stage_layout)
 	_memory_rooms.setup_rooms(_stage_layout)
 
+	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
+
 
 func update_save_data() -> void:
 	var data: Dictionary = {}
