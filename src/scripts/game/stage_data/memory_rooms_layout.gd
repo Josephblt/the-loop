@@ -1,8 +1,8 @@
 class_name MemoryRoomsLayout
 
 
-const MIN_RADIUS_RATIO: float = 0.28
-const MAX_RADIUS_RATIO: float = 0.38
+const MIN_RADIUS_RATIO: float = 0.12
+const MAX_RADIUS_RATIO: float = 
 const SECTOR_FRACTION: float = 0.3
 const MIN_SPACING: int = 18
 
