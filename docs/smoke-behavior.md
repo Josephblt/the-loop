@@ -7,7 +7,7 @@ Each grief stage gives the smoke two complementary roles:
 - **Maze Hunter:** creates sustained pressure and teaches the player a maladaptive survival response.
 - **Room Guardian:** turns that learned response against the player, forcing them to break the behavior before reaching the altar.
 
-Engulfment kills the player unless the stage explicitly defines otherwise. Acceptance is the intentional exception.
+Engulfment kills the player and permanently ends the current game. The player must start a new game. The sole exception is Acceptance's room, where the player willingly enters the stationary smoke at the center to proceed.
 
 ## Denial
 

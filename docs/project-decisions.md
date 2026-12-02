@@ -38,3 +38,9 @@ The original closure-only room design has been superseded.
 - After collecting the required maze memories, the player enters the active grief room, resolves its Room Guardian encounter, reaches the altar, and views the Closing Memory to end the stage.
 - Acceptance is different: the smoke must be willingly embraced, its engulfment is nonlethal, and the altar materializes afterward for the Story Reveal.
 - The smoke represents grief and suffering rather than an evil force to be defeated.
+
+## 2026-12-02: Permanent Death
+
+- Smoke engulfment kills the player in every maze and in the Denial, Anger, Bargaining, and Depression rooms.
+- Death ends the current game permanently. The player must start a new game; there is no stage retry or continuation from the current save.
+- Acceptance's room is the sole exception: the player willingly enters the stationary smoke at the center to proceed, and that engulfment is nonlethal.
