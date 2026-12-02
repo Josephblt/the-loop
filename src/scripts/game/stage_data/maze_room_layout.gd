@@ -11,11 +11,6 @@ var walls: Array[MazeWall]:
 	get:
 		return _walls
 
-var _depression_debug_cells: Dictionary = {}
-var depression_debug_cells: Dictionary:
-	get:
-		return _depression_debug_cells
-
 var _reserved_cells: Dictionary = {}
 var _memory_room_cells: Dictionary = {}
 var _memory_room_passages: Dictionary = {}
@@ -46,7 +41,6 @@ func _init(stage_layout: StageLayout, maze_seed: int, grief_stage: GriefStagesSt
 			centers.append(center)
 			entrances.append(center + direction * (half_size + 1))
 		_depression_carver = DepressionMazeCarver.new(_floor_cells, centers, entrances, _stage_layout.maze_size, maze_seed)
-		_depression_debug_cells = _depression_carver.debug_cells
 	_calculate_walls()
 
 

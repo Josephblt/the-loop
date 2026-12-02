@@ -6,13 +6,8 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN,
 
 var _cells: Dictionary = {}
 var _path_cells: Dictionary = {}
-var _path_owners: Dictionary = {}
 var _path_edges: Dictionary = {}
 var _fill_cells: Dictionary = {}
-var _debug_cells: Dictionary = {}
-var debug_cells: Dictionary:
-	get:
-		return _debug_cells
 var _fill_carver: DenialMazeCarver
 var _randomizer: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -24,9 +19,7 @@ func _init(floor_cells: Array[Vector2i], memory_centers: Array[Vector2i], memory
 
 	var tips: Array[Vector2i] = []
 	for index: int in memory_centers.size():
-		tips.append(_wind_path(memory_centers[index], memory_entrances[index], index, maze_size))
-	if OS.is_debug_build():
-		_print_memory_path_lengths(memory_centers.size())
+		tips.append(_wind_path(memory_centers[index], memory_entrances[index], maze_size))
 
 	_fill_remaining_cells(floor_cells, maze_seed)
 	for tip: Vector2i in tips:
@@ -47,14 +40,12 @@ func is_fill_edge(cell: Vector2i, neighbour: Vector2i) -> bool:
 	return _fill_cells.has(cell) and _fill_cells.has(neighbour)
 
 
-func _wind_path(center: Vector2i, entrance: Vector2i, index: int, maze_size: int) -> Vector2i:
+func _wind_path(center: Vector2i, entrance: Vector2i, maze_size: int) -> Vector2i:
 	if not _can_wind(entrance):
 		push_warning("Depression memory path entrance is blocked")
 		return entrance
 	var previous: Vector2i = entrance
 	_path_cells[entrance] = true
-	_path_owners[entrance] = index
-	_debug_cells[entrance] = Vector2i(0, index)
 	var length: int = 1
 	var radius: int = maxi(absi(entrance.x - center.x), absi(entrance.y - center.y))
 	while length < MEMORY_PATH_LENGTH and radius < maze_size:
@@ -67,29 +58,27 @@ func _wind_path(center: Vector2i, entrance: Vector2i, index: int, maze_size: int
 				break
 			var cell: Vector2i = ring[(start + step) % ring.size()]
 			if not _can_wind(cell):
-				push_warning("Depression memory path stopped before 71 cells")
+				push_warning("Depression memory path stopped before %d cells" % MEMORY_PATH_LENGTH)
 				return previous
-			_open_path_step(previous, cell, index)
+			_open_path_step(previous, cell)
 			previous = cell
 			length += 1
 		if length == MEMORY_PATH_LENGTH:
 			break
 		var next: Vector2i = _outward_cell(previous, center, radius)
 		if not _can_wind(next):
-			push_warning("Depression memory path stopped before 71 cells")
+			push_warning("Depression memory path stopped before %d cells" % MEMORY_PATH_LENGTH)
 			return previous
-		_open_path_step(previous, next, index)
+		_open_path_step(previous, next)
 		previous = next
 		length += 1
 		radius += 1
 	return previous
 
 
-func _open_path_step(previous: Vector2i, cell: Vector2i, index: int) -> void:
+func _open_path_step(previous: Vector2i, cell: Vector2i) -> void:
 	_path_edges[_edge(previous, cell)] = true
 	_path_cells[cell] = true
-	_path_owners[cell] = index
-	_debug_cells[cell] = Vector2i(0, index)
 
 
 func _can_wind(cell: Vector2i) -> bool:
@@ -104,28 +93,6 @@ func _fill_remaining_cells(floor_cells: Array[Vector2i], maze_seed: int) -> void
 		remaining.append(cell)
 		_fill_cells[cell] = true
 	_fill_carver = DenialMazeCarver.new(remaining, maze_seed + 1)
-	_mark_fill_areas(remaining)
-
-
-func _mark_fill_areas(remaining: Array[Vector2i]) -> void:
-	var visited: Dictionary = {}
-	var area_index: int = 0
-	for start: Vector2i in remaining:
-		if visited.has(start):
-			continue
-		var queue: Array[Vector2i] = [start]
-		visited[start] = true
-		var head: int = 0
-		while head < queue.size():
-			var cell: Vector2i = queue[head]
-			head += 1
-			_debug_cells[cell] = Vector2i(3, area_index)
-			for direction: Vector2i in DIRECTIONS:
-				var neighbour: Vector2i = cell + direction
-				if _fill_cells.has(neighbour) and not visited.has(neighbour):
-					visited[neighbour] = true
-					queue.append(neighbour)
-		area_index += 1
 
 
 func _connect_tip_to_fill(tip: Vector2i) -> void:
@@ -139,17 +106,6 @@ func _connect_tip_to_fill(tip: Vector2i) -> void:
 		return
 	var next: Vector2i = neighbours[_randomizer.randi_range(0, neighbours.size() - 1)]
 	_path_edges[_edge(tip, next)] = true
-	_debug_cells[tip] = Vector2i(2, 0)
-	_debug_cells[next] = Vector2i(2, 0)
-
-
-func _print_memory_path_lengths(room_count: int) -> void:
-	var lengths: Dictionary = {}
-	for cell: Vector2i in _path_owners:
-		var owner: int = int(_path_owners[cell])
-		lengths[owner] = int(lengths.get(owner, 0)) + 1
-	for index: int in room_count:
-		print("Depression memory path ", index + 1, " length: ", int(lengths.get(index, 0)), " cells")
 
 
 func _ring(center: Vector2i, radius: int) -> Array[Vector2i]:

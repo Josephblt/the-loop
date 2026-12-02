@@ -2,9 +2,6 @@ class_name MazeRoom
 extends Node3D
 
 
-@export var show_depression_carver_debug: bool = true
-
-
 const FLOOR_SCENE: PackedScene = preload("res://game/level/blocks/block_cracked_sm.tscn")
 const WALL_BROKEN_MD_SCENE: PackedScene = preload("res://game/level/walls/wall_broken_md.tscn")
 const WALL_BROKEN_SM_SCENE: PackedScene = preload("res://game/level/walls/wall_broken_sm.tscn")
@@ -43,11 +40,6 @@ func setup_room(stage_layout: StageLayout) -> void:
 
 	_enemy.position = stage_layout.maze_enemy_transform.origin
 	_navigation_region.bake_navigation_mesh(false)
-	if OS.is_debug_build() and show_depression_carver_debug and not stage_layout.depression_debug_cells.is_empty():
-		var carver_debug: MazeCarverDebug = MazeCarverDebug.new()
-		carver_debug.name = "DepressionCarverDebug"
-		add_child(carver_debug)
-		carver_debug.setup(stage_layout.depression_debug_cells, stage_layout.maze_size, stage_layout.cell_size)
 	SceneRandomizer.randomize_scene(self, stage_layout.session_seed)
 
 

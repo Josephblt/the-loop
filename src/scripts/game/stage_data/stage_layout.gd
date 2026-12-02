@@ -56,11 +56,6 @@ var maze_walls: Array[MazeWall]:
 	get:
 		return _maze_walls
 
-var _depression_debug_cells: Dictionary
-var depression_debug_cells: Dictionary:
-	get:
-		return _depression_debug_cells
-
 var _maze_enemy_transform: Transform3D
 var maze_enemy_transform: Transform3D:
 	get:
@@ -127,4 +122,3 @@ func _calculate_maze_room_layout(maze_seed: int, grief_stage: GriefStagesStack.G
 	var maze_room_layout: MazeRoomLayout = MazeRoomLayout.new(self, maze_seed, grief_stage)
 	_maze_floor_transforms = maze_room_layout.floor_transforms
 	_maze_walls = maze_room_layout.walls
-	_depression_debug_cells = maze_room_layout.depression_debug_cells
