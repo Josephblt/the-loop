@@ -1,26 +1,24 @@
 class_name MemoryRoomsLayout
 
 
-const DEPRESSION_MIN_RADIUS_RATIO: float = 0.28
-const DEPRESSION_MAX_RADIUS_RATIO: float = 0.38
-const DEPRESSION_SECTOR_FRACTION: float = 0.3
-const DEPRESSION_MIN_SPACING: int = 18
+const MIN_RADIUS_RATIO: float = 0.28
+const MAX_RADIUS_RATIO: float = 0.38
+const SECTOR_FRACTION: float = 0.3
+const MIN_SPACING: int = 18
 
 
 var _randomizer: RandomNumberGenerator
 var _stage_layout: StageLayout
-var _grief_stage: GriefStagesStack.GriefStages
 
 
-func _init(stage_layout: StageLayout, grief_stage: GriefStagesStack.GriefStages) -> void:
+func _init(stage_layout: StageLayout) -> void:
 	_stage_layout = stage_layout
-	_grief_stage = grief_stage
 	_randomizer = RandomNumberGenerator.new()
 	_randomizer.seed = stage_layout.session_seed
 
 
 func calculate_transforms() -> Array[Transform3D]:
-	var positions: Array[Vector2i] = _room_positions(_stage_layout.memory_room_count)
+	var positions: Array[Vector2i] = _radial_room_positions(_stage_layout.memory_room_count)
 	var room_transforms: Array[Transform3D] = []
 	var maze_center: int = int(_stage_layout.maze_size / 2.0)
 	
@@ -33,28 +31,13 @@ func calculate_transforms() -> Array[Transform3D]:
 	return room_transforms
 
 
-func _room_positions(room_count: int) -> Array[Vector2i]:
-	if _grief_stage == GriefStagesStack.GriefStages.DEPRESSION:
-		return _depression_room_positions(room_count)
-	var candidates: Array[Vector2i] = _room_candidates()
-	ArrayRandomizer.shuffle(candidates, _randomizer)
-	var selected: Array[Vector2i] = []
-	for candidate: Vector2i in candidates:
-		if _overlaps_room(candidate, selected):
-			continue
-		selected.append(candidate)
-		if selected.size() == room_count:
-			break
-	return selected
-
-
-func _depression_room_positions(room_count: int) -> Array[Vector2i]:
+func _radial_room_positions(room_count: int) -> Array[Vector2i]:
 	if room_count <= 0:
 		return []
 	var available: Array[Vector2i] = _room_candidates()
 	var center: Vector2 = Vector2.ONE * float(int(_stage_layout.maze_size / 2.0))
-	var minimum_radius: float = float(_stage_layout.maze_size) * DEPRESSION_MIN_RADIUS_RATIO
-	var maximum_radius: float = float(_stage_layout.maze_size) * DEPRESSION_MAX_RADIUS_RATIO
+	var minimum_radius: float = float(_stage_layout.maze_size) * MIN_RADIUS_RATIO
+	var maximum_radius: float = float(_stage_layout.maze_size) * MAX_RADIUS_RATIO
 	var sector_step: float = TAU / float(room_count)
 	for _attempt: int in 64:
 		var phase: float = _randomizer.randf_range(0.0, sector_step)
@@ -69,7 +52,7 @@ func _depression_room_positions(room_count: int) -> Array[Vector2i]:
 					break
 		if selected.size() == room_count:
 			return selected
-	push_warning("Could not place all Depression memory rooms in radial sectors")
+	push_warning("Could not place all memory rooms in radial sectors")
 	return []
 
 
@@ -80,14 +63,14 @@ func _sector_candidates(available: Array[Vector2i], center: Vector2, minimum_rad
 		var radius: float = offset.length()
 		if radius < minimum_radius or radius > maximum_radius:
 			continue
-		if absf(wrapf(offset.angle() - angle, -PI, PI)) <= sector_step * DEPRESSION_SECTOR_FRACTION:
+		if absf(wrapf(offset.angle() - angle, -PI, PI)) <= sector_step * SECTOR_FRACTION:
 			candidates.append(cell)
 	return candidates
 
 
 func _has_room_spacing(candidate: Vector2i, selected: Array[Vector2i]) -> bool:
 	for position: Vector2i in selected:
-		if candidate.distance_squared_to(position) < DEPRESSION_MIN_SPACING * DEPRESSION_MIN_SPACING:
+		if candidate.distance_squared_to(position) < MIN_SPACING * MIN_SPACING:
 			return false
 	return true
 
@@ -113,14 +96,6 @@ func _room_is_available(position: Vector2i) -> bool:
 		if bounds.intersects(approach):
 			return false
 	return true
-
-
-func _overlaps_room(candidate: Vector2i, selected: Array[Vector2i]) -> bool:
-	var bounds: Rect2i = _room_bounds(candidate)
-	for position: Vector2i in selected:
-		if bounds.intersects(_room_bounds(position).grow(1)):
-			return true
-	return false
 
 
 func _room_bounds(position: Vector2i) -> Rect2i:
