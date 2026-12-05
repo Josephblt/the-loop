@@ -6,6 +6,9 @@ signal player_entered(player: Player)
 signal player_exited(player: Player)
 
 
+@export var ai_behaviour: EnemyBehaviour
+
+
 var _target_speed: float = 0.0
 var _acceleration: float = 0.0
 var _current_speed: float = 0.0
