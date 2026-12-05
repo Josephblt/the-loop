@@ -51,6 +51,11 @@ func _ready() -> void:
 	_depression_room.setup_room(_stage_layout, data["depression_room"])
 	_maze_room.setup_room(_stage_layout, _player, _grief_stages_stack.peek())
 	_memory_rooms.setup_rooms(_stage_layout)
+	var depression_behaviour: MazeDepression = _maze_room.get_depression_behaviour()
+	if depression_behaviour != null:
+		_memory_rooms.player_entered.connect(depression_behaviour.enter_memory_room)
+		_memory_rooms.player_exited.connect(depression_behaviour.leave_memory_room)
+		depression_behaviour.lethal_engulfment.connect(_on_lethal_engulfment)
 
 	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
 
@@ -122,6 +127,14 @@ func _on_acceptance_room_player_entered(_grief_stage_room: GriefStageRoom) -> vo
 
 func _on_acceptance_room_player_exited(_grief_stage_room: GriefStageRoom) -> void:
 	_acceptance_room.close_gates(false)
+	var depression_behaviour: MazeDepression = _maze_room.get_depression_behaviour()
+	if depression_behaviour != null:
+		depression_behaviour.start_pursuit()
+
+
+func _on_lethal_engulfment() -> void:
+	GameSession.erase_save_data()
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/main_menu.tscn")
 
 
 func _on_grief_stage_room_chest_opened() -> void:

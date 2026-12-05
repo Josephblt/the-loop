@@ -4,6 +4,8 @@ extends Node3D
 
 signal chest_opened(chest_index: int)
 signal all_chests_opened()
+signal player_entered
+signal player_exited
 
 const MEMORY_ROOM_HORIZONTAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_horizontal.tscn")
 const MEMORY_ROOM_VERTICAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_vertical.tscn")
@@ -41,6 +43,19 @@ func setup_rooms(stage_layout: StageLayout) -> void:
 		room.setup_room(stage_layout.session_seed, index)
 		room.chest_opened.connect(_on_chest_opened)
 		add_child(room)
+		var activator: Activator = room.get_node("Activator") as Activator
+		activator.body_entered.connect(_on_room_body_entered)
+		activator.body_exited.connect(_on_room_body_exited)
+
+
+func _on_room_body_entered(body: Node3D) -> void:
+	if body is Player:
+		player_entered.emit()
+
+
+func _on_room_body_exited(body: Node3D) -> void:
+	if body is Player:
+		player_exited.emit()
 
 
 func _on_chest_opened(chest_index: int) -> void:

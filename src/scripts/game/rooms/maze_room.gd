@@ -44,9 +44,13 @@ func setup_room(stage_layout: StageLayout, player: Player, grief_stage: GriefSta
 		var behaviour: MazeDepression = MAZE_DEPRESSION_SCENE.instantiate() as MazeDepression
 		_enemy.add_child(behaviour)
 		_enemy.ai_behaviour = behaviour
-		behaviour.setup(_enemy, player)
+		behaviour.setup_maze(_enemy, player, _navigation_region, stage_layout.cell_size)
 	_navigation_region.bake_navigation_mesh(false)
 	SceneRandomizer.randomize_scene(self, stage_layout.session_seed)
+
+
+func get_depression_behaviour() -> MazeDepression:
+	return _enemy.ai_behaviour as MazeDepression
 
 
 func _wall_scene(wall: MazeWall) -> PackedScene:
