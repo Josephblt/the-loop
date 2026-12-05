@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/game/actors/enemy/enemy_behaviour/maze/maze_depression.gd" id="1"]
+[ext_resource type="Script" uid="uid://bt55qvfmj3tld" path="res://scripts/game/actors/enemy/behaviour/depression_behaviour.gd" id="1"]
 
 [node name="MazeDepression" type="Node"]
 script = ExtResource("1")
