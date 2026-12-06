@@ -94,7 +94,7 @@ func close_gates(immediately: bool) -> void:
 		gate.close(immediately)
 
 
-func close_gate_toward(position: Vector3, immediately: bool) -> void:
+func open_gate_toward_and_close_others(position: Vector3, immediately: bool) -> void:
 	var closest_gate: Gate
 	var closest_distance: float = INF
 	for gate: Gate in gates:
@@ -103,8 +103,11 @@ func close_gate_toward(position: Vector3, immediately: bool) -> void:
 		if distance < closest_distance:
 			closest_gate = gate
 			closest_distance = distance
-	if closest_gate != null:
-		closest_gate.close(immediately)
+	for gate: Gate in gates:
+		if gate == closest_gate:
+			gate.open(immediately)
+		else:
+			gate.close(immediately)
 
 
 func ignite_fire_fixtures() -> void:

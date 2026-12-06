@@ -127,7 +127,7 @@ func _on_acceptance_room_player_entered(_grief_stage_room: GriefStageRoom) -> vo
 
 
 func _on_acceptance_room_player_exited(_grief_stage_room: GriefStageRoom) -> void:
-	_acceptance_room.close_gate_toward(_stage_layout.maze_enemy_transform.origin, false)
+	_acceptance_room.open_gate_toward_and_close_others(_stage_layout.maze_enemy_transform.origin, false)
 	var depression_behaviour: MazeDepression = _maze_room.get_depression_behaviour()
 	if depression_behaviour != null:
 		depression_behaviour.start_pursuit()
