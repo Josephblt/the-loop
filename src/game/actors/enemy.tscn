@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://on4lpk0uhb0f"]
 
 [ext_resource type="Script" uid="uid://ciaynxvaikchq" path="res://scripts/game/actors/enemy/enemy.gd" id="1_72hdy"]
+[ext_resource type="AudioStream" uid="uid://bhsp0xtgrpj6y" path="res://assets/sounds/sfx/flame/flame.wav" id="2_flame"]
 
 [sub_resource type="Curve" id="Curve_wjsg1"]
 _data = [Vector2(0.5136364, 0.38345867), 0.0, 0.0, 0, 0]
@@ -83,6 +84,12 @@ collision_mask = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerDetector"]
 shape = SubResource("SphereShape3D_player_detector")
+
+[node name="FireAudio" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("2_flame")
+unit_size = 50.0
+bus = &"SFX"
 
 [connection signal="body_entered" from="PlayerDetector" to="." method="_on_player_detector_body_entered"]
 [connection signal="body_exited" from="PlayerDetector" to="." method="_on_player_detector_body_exited"]
