@@ -7,8 +7,10 @@ const LOCAL_BUILD_NUMBER: String = "Local"
 @onready var _build_number_label: Label = %BuildNumber
 @onready var _fps_label: Label = %FPS
 @onready var _run_timer_label: Label = %RunTimer
+@onready var _caught_label: Label = %Caught
 
 var _elapsed_seconds: float = 0.0
+var _caught: bool = false
 
 
 func _ready() -> void:
@@ -26,9 +28,21 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("Pause") or event.is_echo():
 		return
+	if _caught:
+		get_viewport().set_input_as_handled()
+		return
 	get_tree().paused = not get_tree().paused
 	_update_run_timer()
 	get_viewport().set_input_as_handled()
+
+
+func show_caught() -> void:
+	if _caught:
+		return
+	_caught = true
+	_caught_label.visible = true
+	get_tree().paused = true
+	_update_run_timer()
 
 
 func _update_run_timer() -> void:

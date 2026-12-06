@@ -20,6 +20,7 @@ const SAVE_FILE_READABLE_PATH: String = "user://the_loop_save_game_readable.json
 @onready var _memory_rooms: MemoryRooms = %MemoryRooms
 
 @onready var _message: Message = %Message
+@onready var _debug_overlay: DebugOverlay = $UI/DebugOverlay
 
 
 var _grief_stages_stack: GriefStagesStack
@@ -133,8 +134,7 @@ func _on_acceptance_room_player_exited(_grief_stage_room: GriefStageRoom) -> voi
 
 
 func _on_lethal_engulfment() -> void:
-	GameSession.erase_save_data()
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/main_menu.tscn")
+	_debug_overlay.show_caught()
 
 
 func _on_grief_stage_room_chest_opened() -> void:

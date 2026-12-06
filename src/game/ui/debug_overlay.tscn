@@ -56,3 +56,17 @@ theme_override_font_sizes/font_size = 20
 text = "Run 00:00.0"
 horizontal_alignment = 1
 vertical_alignment = 0
+
+[node name="Caught" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+material = ExtResource("1_material")
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 48
+text = "CAUGHT BY THE SMOKE"
+horizontal_alignment = 1
+vertical_alignment = 1
