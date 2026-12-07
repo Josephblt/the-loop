@@ -9,14 +9,17 @@ signal chest_opened()
 @export var chest_gold: ChestGold
 @export var enemy: Enemy
 @export var fire_fixtures: Array[FireFixture] = []
-@export var gates: Array[Gate] = []
+@export var anger_gate: Gate
+@export var denial_gate: Gate
+@export var bargaining_gate: Gate
+@export var depression_gate: Gate
 @export var grief_stage: GriefStagesStack.GriefStages
 
 var _gate_flags: Array[bool]:
 	get:
 		var flags: Array[bool] = []
-		for index: int in gates.size():
-			flags.append(gates[index].is_open)
+		for gate: Gate in _configured_gates():
+			flags.append(gate.is_open)
 		return flags
 var _fire_fixture_flags: Array[bool]:
 	get:
@@ -49,11 +52,12 @@ func _setup_gates(data: Dictionary) -> void:
 		return
 
 	var gate_flags: Array[bool] = data["gate_flags"]
-	for index: int in gates.size():
+	var configured_gates: Array[Gate] = _configured_gates()
+	for index: int in mini(configured_gates.size(), gate_flags.size()):
 		if gate_flags[index]:
-			gates[index].open(true)
+			configured_gates[index].open(true)
 		else:
-			gates[index].close(true)
+			configured_gates[index].close(true)
 
 
 func _setup_fire_fixtures(data: Dictionary) -> void:
@@ -84,30 +88,33 @@ func enemy_disappear() -> void:
 	enemy.disappear()
 
 
-func open_gates(immediately: bool) -> void:
-	for gate: Gate in gates:
-		gate.open(immediately)	
+func open_gate(gate: Gate, immediately: bool) -> void:
+	if gate != null:
+		gate.open(immediately)
 
 
-func close_gates(immediately: bool) -> void:
-	for gate: Gate in gates:
+func close_gate(gate: Gate, immediately: bool) -> void:
+	if gate != null:
 		gate.close(immediately)
 
 
-func open_gate_toward_and_close_others(position: Vector3, immediately: bool) -> void:
-	var closest_gate: Gate
-	var closest_distance: float = INF
-	for gate: Gate in gates:
-		var offset: Vector3 = gate.global_position - position
-		var distance: float = Vector2(offset.x, offset.z).length_squared()
-		if distance < closest_distance:
-			closest_gate = gate
-			closest_distance = distance
-	for gate: Gate in gates:
-		if gate == closest_gate:
-			gate.open(immediately)
-		else:
-			gate.close(immediately)
+func open_gates(immediately: bool) -> void:
+	for gate: Gate in _configured_gates():
+		gate.open(immediately)
+
+
+func close_gates(immediately: bool) -> void:
+	for gate: Gate in _configured_gates():
+		gate.close(immediately)
+
+
+func _configured_gates() -> Array[Gate]:
+	var configured: Array[Gate] = []
+	# Preserve the old save order: east, north, south, west.
+	for gate: Gate in [depression_gate, denial_gate, anger_gate, bargaining_gate]:
+		if gate != null:
+			configured.append(gate)
+	return configured
 
 
 func ignite_fire_fixtures() -> void:
