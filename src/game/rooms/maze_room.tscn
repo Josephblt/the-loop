@@ -15,6 +15,10 @@ script = ExtResource("1_maze_room")
 [node name="Enemy" parent="." unique_id=1458459918 instance=ExtResource("2_nya0e")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+hearing_distance = 600.0
+minimum_pitch = 0.1
+maximum_pitch = 3.0
+speed_at_maximum_pitch = 20.0
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1987911312]
 unique_name_in_owner = true
