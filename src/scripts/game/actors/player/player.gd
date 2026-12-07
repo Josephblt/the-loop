@@ -31,6 +31,11 @@ func _ready() -> void:
 	_look_y = rotation_degrees.y
 
 
+func set_spawn_transform(spawn_transform: Transform3D) -> void:
+	transform = spawn_transform
+	_look_y = rotation_degrees.y
+
+
 func _physics_process(_delta: float) -> void:
 	if _controls_locked:
 		return

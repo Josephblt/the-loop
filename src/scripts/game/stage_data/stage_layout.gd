@@ -77,6 +77,7 @@ func initialize(new_session_seed: int, memories_per_stage: int, loop_count: int,
 	_bargaining_room_transform = _calculate_grief_rooms_transform(Vector3.LEFT)
 	_depression_room_transform = _calculate_grief_rooms_transform(Vector3.RIGHT)
 	_maze_enemy_transform = _calculate_enemy_transform(grief_stage, stage_seed)
+	_player_transform = _calculate_player_transform(grief_stage)
 	_memory_room_transforms = _calculate_memory_rooms_transforms()
 	_calculate_maze_room_layout(stage_seed, grief_stage)
 
@@ -120,17 +121,10 @@ func _calculate_acceptance_enemy_transform(stage_seed: int) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, direction * gate_cell_distance)
 
 
-func _calculate_player_transform(grief_stage: GriefStagesStack.GriefStages) -> Transform3D:
-	match grief_stage:
-		GriefStagesStack.GriefStages.ANGER:
-			return Transform3D(Basis.IDENTITY, Vector3.ZERO)
-		GriefStagesStack.GriefStages.DENIAL:
-			return Transform3D(Basis.IDENTITY, Vector3.ZERO)
-		GriefStagesStack.GriefStages.BARGAINING:
-			return Transform3D(Basis.IDENTITY, Vector3.ZERO)
-		GriefStagesStack.GriefStages.DEPRESSION:
-			return Transform3D(Basis.IDENTITY, Vector3.ZERO)
-	return Transform3D(Basis.IDENTITY, Vector3.ZERO)
+func _calculate_player_transform(_grief_stage: GriefStagesStack.GriefStages) -> Transform3D:
+	var direction: Vector3 = _maze_enemy_transform.origin
+	direction.y = 0.0
+	return Transform3D(Basis.looking_at(direction, Vector3.UP), Vector3.ZERO)
 
 
 func _calculate_memory_rooms_transforms() -> Array[Transform3D]:

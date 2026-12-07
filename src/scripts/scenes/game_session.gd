@@ -58,7 +58,7 @@ func _ready() -> void:
 		_memory_rooms.player_exited.connect(depression_behaviour.leave_memory_room)
 		depression_behaviour.lethal_engulfment.connect(_on_lethal_engulfment)
 	
-	_player.transform = _stage_layout.player_transform
+	_player.set_spawn_transform(_stage_layout.player_transform)
 
 	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
 
