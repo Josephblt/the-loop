@@ -132,9 +132,9 @@ func _on_acceptance_room_player_exited(_grief_stage_room: GriefStageRoom) -> voi
 	_acceptance_room.close_gates(false)
 	var enemy_position: Vector3 = _stage_layout.maze_enemy_transform.origin
 	if absf(enemy_position.x) > absf(enemy_position.z):
-		_acceptance_room.open_gate(_acceptance_room.depression_gate if enemy_position.x > 0.0 else _acceptance_room.bargaining_gate, false)
+		_acceptance_room.open_gate(GriefStagesStack.GriefStages.DEPRESSION if enemy_position.x > 0.0 else GriefStagesStack.GriefStages.BARGAINING, false)
 	else:
-		_acceptance_room.open_gate(_acceptance_room.anger_gate if enemy_position.z > 0.0 else _acceptance_room.denial_gate, false)
+		_acceptance_room.open_gate(GriefStagesStack.GriefStages.ANGER if enemy_position.z > 0.0 else GriefStagesStack.GriefStages.DENIAL, false)
 	var depression_behaviour: MazeDepression = _maze_room.get_depression_behaviour()
 	if depression_behaviour != null:
 		depression_behaviour.start_pursuit()

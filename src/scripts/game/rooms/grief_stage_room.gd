@@ -17,10 +17,18 @@ signal chest_opened()
 
 var _gate_flags: Array[bool]:
 	get:
-		var flags: Array[bool] = []
-		for gate: Gate in _configured_gates():
-			flags.append(gate.is_open)
-		return flags
+		if grief_stage == GriefStagesStack.GriefStages.ACCEPTANCE:
+			return [depression_gate.is_open, denial_gate.is_open, anger_gate.is_open, bargaining_gate.is_open]
+		match grief_stage:
+			GriefStagesStack.GriefStages.ANGER:
+				return [anger_gate.is_open]
+			GriefStagesStack.GriefStages.DENIAL:
+				return [denial_gate.is_open]
+			GriefStagesStack.GriefStages.BARGAINING:
+				return [bargaining_gate.is_open]
+			GriefStagesStack.GriefStages.DEPRESSION:
+				return [depression_gate.is_open]
+		return []
 var _fire_fixture_flags: Array[bool]:
 	get:
 		var flags: Array[bool] = []
@@ -52,12 +60,21 @@ func _setup_gates(data: Dictionary) -> void:
 		return
 
 	var gate_flags: Array[bool] = data["gate_flags"]
-	var configured_gates: Array[Gate] = _configured_gates()
-	for index: int in mini(configured_gates.size(), gate_flags.size()):
-		if gate_flags[index]:
-			configured_gates[index].open(true)
-		else:
-			configured_gates[index].close(true)
+	if grief_stage == GriefStagesStack.GriefStages.ACCEPTANCE:
+		if gate_flags.size() >= 4:
+			_set_gate_state(depression_gate, gate_flags[0])
+			_set_gate_state(denial_gate, gate_flags[1])
+			_set_gate_state(anger_gate, gate_flags[2])
+			_set_gate_state(bargaining_gate, gate_flags[3])
+	elif not gate_flags.is_empty():
+		_set_gate_state(_gate_for_stage(grief_stage), gate_flags[0])
+
+
+func _set_gate_state(gate: Gate, is_open: bool) -> void:
+	if is_open:
+		gate.open(true)
+	else:
+		gate.close(true)
 
 
 func _setup_fire_fixtures(data: Dictionary) -> void:
@@ -88,33 +105,43 @@ func enemy_disappear() -> void:
 	enemy.disappear()
 
 
-func open_gate(gate: Gate, immediately: bool) -> void:
+func open_gate(stage: GriefStagesStack.GriefStages, immediately: bool) -> void:
+	var gate: Gate = _gate_for_stage(stage)
 	if gate != null:
 		gate.open(immediately)
 
 
-func close_gate(gate: Gate, immediately: bool) -> void:
+func close_gate(stage: GriefStagesStack.GriefStages, immediately: bool) -> void:
+	var gate: Gate = _gate_for_stage(stage)
 	if gate != null:
 		gate.close(immediately)
 
 
 func open_gates(immediately: bool) -> void:
-	for gate: Gate in _configured_gates():
-		gate.open(immediately)
+	open_gate(GriefStagesStack.GriefStages.ANGER, immediately)
+	open_gate(GriefStagesStack.GriefStages.DENIAL, immediately)
+	open_gate(GriefStagesStack.GriefStages.BARGAINING, immediately)
+	open_gate(GriefStagesStack.GriefStages.DEPRESSION, immediately)
 
 
 func close_gates(immediately: bool) -> void:
-	for gate: Gate in _configured_gates():
-		gate.close(immediately)
+	close_gate(GriefStagesStack.GriefStages.ANGER, immediately)
+	close_gate(GriefStagesStack.GriefStages.DENIAL, immediately)
+	close_gate(GriefStagesStack.GriefStages.BARGAINING, immediately)
+	close_gate(GriefStagesStack.GriefStages.DEPRESSION, immediately)
 
 
-func _configured_gates() -> Array[Gate]:
-	var configured: Array[Gate] = []
-	# Preserve the old save order: east, north, south, west.
-	for gate: Gate in [depression_gate, denial_gate, anger_gate, bargaining_gate]:
-		if gate != null:
-			configured.append(gate)
-	return configured
+func _gate_for_stage(stage: GriefStagesStack.GriefStages) -> Gate:
+	match stage:
+		GriefStagesStack.GriefStages.ANGER:
+			return anger_gate
+		GriefStagesStack.GriefStages.DENIAL:
+			return denial_gate
+		GriefStagesStack.GriefStages.BARGAINING:
+			return bargaining_gate
+		GriefStagesStack.GriefStages.DEPRESSION:
+			return depression_gate
+	return null
 
 
 func ignite_fire_fixtures() -> void:
