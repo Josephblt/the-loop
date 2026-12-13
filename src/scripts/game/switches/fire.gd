@@ -6,12 +6,6 @@ extends GeometryInstance3D
 @onready var audio: AudioStreamPlayer3D = %AudioStreamPlayer3D
 
 
-func _ready() -> void:
-	if !Engine.is_editor_hint():
-		self.emitting = true
-	light.visible = self.emitting
-
-
 func is_lit() -> bool:
 	return self.emitting
 

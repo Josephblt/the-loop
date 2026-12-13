@@ -41,17 +41,17 @@ func hide_reticle() -> void:
 	_animation_player.play_backwards("show")
 
 
+func _on_chest_lost(_chest: Chest) -> void:
+	shrink()
+
+
+func _on_chest_detected(_chest: Chest) -> void:
+	enlarge()
+
+
 func _on_player_resumed() -> void:
 	show_reticle()
 
 
 func _on_player_paused() -> void:
 	hide_reticle()
-
-
-func _on_interactable_lost(_interactable: Interactable) -> void:
-	shrink()
-
-
-func _on_interactable_detected(_interactable: Interactable) -> void:
-	enlarge()

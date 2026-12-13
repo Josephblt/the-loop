@@ -13,12 +13,11 @@
 [ext_resource type="PackedScene" path="res://game/ui/reticle.tscn" id="6_reticle"]
 [ext_resource type="PackedScene" uid="uid://bxx66w6ljq3po" path="res://game/rooms/depression_room.tscn" id="7_e1pmw"]
 [ext_resource type="PackedScene" path="res://game/ui/outline.tscn" id="7_outline"]
-[ext_resource type="PackedScene" path="res://game/ui/interaction.tscn" id="8_interaction"]
-[ext_resource type="Script" uid="uid://bcxn012mvmomu" path="res://scripts/game/interactables/fire_fixture.gd" id="9_fire_fixture"]
-[ext_resource type="Script" uid="uid://bxw8n4e25palv" path="res://scripts/game/interactables/chest.gd" id="10_chest"]
+[ext_resource type="PackedScene" uid="uid://dngx14i8dup6m" path="res://game/ui/chest.tscn" id="8_interaction"]
 [ext_resource type="PackedScene" uid="uid://d0ffaawdq4ms5" path="res://game/rooms/maze_room.tscn" id="11_itwev"]
 [ext_resource type="PackedScene" path="res://game/rooms/memory_rooms/memory_rooms.tscn" id="11_memory_rooms"]
 [ext_resource type="PackedScene" uid="uid://cot8vcnllarr3" path="res://game/ui/message.tscn" id="17_m2kmq"]
+[ext_resource type="PackedScene" uid="uid://bdk87p5y3waoa" path="res://game/ui/fade.tscn" id="18_itwev"]
 
 [node name="GameSession" type="Node3D" unique_id=202320514]
 script = ExtResource("1_2e5gs")
@@ -60,17 +59,12 @@ unique_name_in_owner = true
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=988538414]
 
-[node name="ChestInteraction" parent="UI" unique_id=311473804 instance=ExtResource("8_interaction")]
-supported_type = ExtResource("10_chest")
-interaction_on = "Open Chest"
-interaction_off = "Open Chest"
+[node name="Chest" parent="UI" unique_id=311473804 instance=ExtResource("8_interaction")]
 
 [node name="DebugOverlay" parent="UI" unique_id=1270191168 instance=ExtResource("4_debug_overlay")]
 
-[node name="FireFixtureInteraction" parent="UI" unique_id=1596810998 instance=ExtResource("8_interaction")]
-supported_type = ExtResource("9_fire_fixture")
-interaction_on = "Ignite"
-interaction_off = "Extinguish"
+[node name="Fade" parent="UI" unique_id=2078346181 instance=ExtResource("18_itwev")]
+unique_name_in_owner = true
 
 [node name="Message" parent="UI" unique_id=1346875019 instance=ExtResource("17_m2kmq")]
 unique_name_in_owner = true
@@ -81,25 +75,10 @@ unique_name_in_owner = true
 color = Color(0.88235295, 0.8, 1, 1)
 
 [connection signal="ready" from="." to="." method="_on_ready"]
-[connection signal="interactable_detected" from="Player" to="UI/ChestInteraction" method="_on_interactable_detected"]
-[connection signal="interactable_detected" from="Player" to="UI/FireFixtureInteraction" method="_on_interactable_detected"]
-[connection signal="interactable_detected" from="Player" to="UI/Reticle" method="_on_interactable_detected"]
-[connection signal="interactable_lost" from="Player" to="UI/ChestInteraction" method="_on_interactable_lost"]
-[connection signal="interactable_lost" from="Player" to="UI/FireFixtureInteraction" method="_on_interactable_lost"]
-[connection signal="interactable_lost" from="Player" to="UI/Reticle" method="_on_interactable_lost"]
 [connection signal="paused" from="Player" to="UI/Reticle" method="_on_player_paused"]
 [connection signal="resumed" from="Player" to="UI/Reticle" method="_on_player_resumed"]
-[connection signal="chest_opened" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_chest_opened"]
 [connection signal="player_entered" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_player_entered"]
 [connection signal="player_exited" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_player_exited"]
-[connection signal="chest_opened" from="Stage/AngerRoom" to="." method="_on_grief_stage_room_chest_opened"]
-[connection signal="player_entered" from="Stage/AngerRoom" to="." method="_on_grief_stage_room_player_entered"]
-[connection signal="chest_opened" from="Stage/BargainingRoom" to="." method="_on_grief_stage_room_chest_opened"]
-[connection signal="player_entered" from="Stage/BargainingRoom" to="." method="_on_grief_stage_room_player_entered"]
-[connection signal="chest_opened" from="Stage/DenialRoom" to="." method="_on_grief_stage_room_chest_opened"]
-[connection signal="player_entered" from="Stage/DenialRoom" to="." method="_on_grief_stage_room_player_entered"]
-[connection signal="chest_opened" from="Stage/DepressionRoom" to="." method="_on_grief_stage_room_chest_opened"]
-[connection signal="player_entered" from="Stage/DepressionRoom" to="." method="_on_grief_stage_room_player_entered"]
 [connection signal="all_chests_opened" from="Stage/MemoryRooms" to="." method="_on_memory_rooms_all_chests_opened"]
 [connection signal="chest_opened" from="Stage/MemoryRooms" to="." method="_on_memory_rooms_chest_opened"]
 [connection signal="message_hidden" from="UI/Message" to="." method="_on_message_message_hidden"]

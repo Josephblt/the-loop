@@ -2,11 +2,11 @@ class_name GriefStagesStack
 
 
 enum GriefStages {
-	DENIAL,
+	ACCEPTANCE,
 	ANGER,
 	BARGAINING,
-	DEPRESSION,
-	ACCEPTANCE
+	DENIAL,
+	DEPRESSION
 }
 
 var _available_grief_stage_stack: Array[GriefStages]
@@ -33,11 +33,11 @@ func available_stages_count() -> int:
 	return _available_grief_stage_stack.size()
 
 
-func peek():
+func peek() -> GriefStages:
 	return _available_grief_stage_stack.front()
 
 
-func pop():
+func pop() -> GriefStages:
 	return _available_grief_stage_stack.pop_front()
 		
 

@@ -1,16 +1,16 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://dngx14i8dup6m"]
 
-[ext_resource type="Script" uid="uid://cqdpfxfwbo8ch" path="res://scripts/game/ui/interaction.gd" id="1_interaction"]
-[ext_resource type="Material" uid="uid://cdtwaue1fnyls" path="res://assets/materials/ui/dissolve_canvas_item_material.tres" id="2_material"]
-[ext_resource type="FontFile" uid="uid://cyerm0c5sb0ox" path="res://assets/fonts/IbarraRealNova-BoldItalic.ttf" id="3_font"]
+[ext_resource type="Script" uid="uid://cqdpfxfwbo8ch" path="res://scripts/game/ui/chest.gd" id="1_tl8lj"]
+[ext_resource type="Material" uid="uid://cdtwaue1fnyls" path="res://assets/materials/ui/dissolve_canvas_item_material.tres" id="2_3kaoq"]
+[ext_resource type="FontFile" uid="uid://cyerm0c5sb0ox" path="res://assets/fonts/IbarraRealNova-BoldItalic.ttf" id="3_ifsur"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
-length = 0.0
+length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("LabelInteraction:self_modulate")
+tracks/0/path = NodePath("Label:self_modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -21,13 +21,13 @@ tracks/0/keys = {
 }
 
 [sub_resource type="Animation" id="Animation_disable"]
-resource_name = "disable_interaction"
+resource_name = "hide"
 length = 0.25
 capture_included = true
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("LabelInteraction:self_modulate")
+tracks/0/path = NodePath("Label:self_modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -38,13 +38,13 @@ tracks/0/keys = {
 }
 
 [sub_resource type="Animation" id="Animation_enable"]
-resource_name = "enable_interaction"
+resource_name = "show"
 length = 0.25
 capture_included = true
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("LabelInteraction:self_modulate")
+tracks/0/path = NodePath("Label:self_modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -57,11 +57,11 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_interaction"]
 _data = {
 &"RESET": SubResource("Animation_reset"),
-&"disable_interaction": SubResource("Animation_disable"),
-&"enable_interaction": SubResource("Animation_enable")
+&"hide": SubResource("Animation_disable"),
+&"show": SubResource("Animation_enable")
 }
 
-[node name="Interaction" type="MarginContainer"]
+[node name="Chest" type="MarginContainer" unique_id=1157286085]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -72,23 +72,22 @@ theme_override_constants/margin_left = 150
 theme_override_constants/margin_top = 150
 theme_override_constants/margin_right = 150
 theme_override_constants/margin_bottom = 150
-script = ExtResource("1_interaction")
+script = ExtResource("1_tl8lj")
 
-[node name="LabelInteraction" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=2057524847]
 unique_name_in_owner = true
 self_modulate = Color(1, 1, 1, 0)
-material = ExtResource("2_material")
+material = ExtResource("2_3kaoq")
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 theme_override_constants/outline_size = 5
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("3_ifsur")
 theme_override_font_sizes/font_size = 60
+text = "Open Chest"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1876668589]
 unique_name_in_owner = true
-libraries = {
-&"": SubResource("AnimationLibrary_interaction")
-}
+libraries/ = SubResource("AnimationLibrary_interaction")

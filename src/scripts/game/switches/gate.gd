@@ -2,20 +2,17 @@ class_name Gate
 extends Node3D
 
 
-@export var closed: bool = false
-
 @onready var animation_player: AnimationPlayer = %AnimationPlayer
 
+var _closed: bool = false
 
-func _ready() -> void:
-	if closed:
-		animation_player.play("close_immediately")
-	else:
-		animation_player.play("open_immediately")
+
+func is_closed() -> bool:
+	return _closed
 
 
 func close(immediately: bool) -> void:
-	if closed:
+	if _closed:
 		return
 
 	if immediately:
@@ -23,11 +20,12 @@ func close(immediately: bool) -> void:
 	else:
 		animation_player.play("close")
 		await animation_player.animation_finished
-	closed = true
+
+	_closed = true
 
 
 func open(immediately: bool) -> void:
-	if not closed:
+	if not _closed:
 		return
 
 	if immediately:
@@ -35,4 +33,5 @@ func open(immediately: bool) -> void:
 	else:
 		animation_player.play("open")
 		await animation_player.animation_finished
-	closed = false
+
+	_closed = false

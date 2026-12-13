@@ -1,10 +1,9 @@
 class_name Fade
-extends Node
+extends ColorRect
 
 signal fade_in_completed
 signal fade_out_completed
 
-@export var color: Color = Color(0.09, 0.04, 0.16)
 @export var auto_start: bool = true
 @export var interruptible: bool = true
 @export var enable_timer: bool = true
@@ -12,14 +11,12 @@ signal fade_out_completed
 @export var fade_duration: float = 2.5
 
 @onready var animation_player: AnimationPlayer = %AnimationPlayer
-@onready var color_rect: ColorRect = %ColorRect
 @onready var timer: Timer = $Timer
 
 var can_fade_out: bool = false
 
 
 func _ready() -> void:
-	color_rect.color = color
 	timer.wait_time = wait_time
 	animation_player.speed_scale = 1.0 / fade_duration
 	if auto_start:

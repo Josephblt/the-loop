@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://ciumyxrk8e23h" path="res://scripts/game/lights/pulsing_light.gd" id="7_tkxbe"]
 [ext_resource type="AudioStream" uid="uid://bvbsrv3v0iwrd" path="res://assets/sounds/sfx/portal/portal.tres" id="8_tlncs"]
 [ext_resource type="PackedScene" uid="uid://dxu0clh036kem" path="res://game/level/blocks/block_cracked_sm.tscn" id="8_ydell"]
-[ext_resource type="PackedScene" uid="uid://cvnpe5drc4s7q" path="res://game/interactables/cresset.tscn" id="9_jq4mr"]
+[ext_resource type="PackedScene" uid="uid://cvnpe5drc4s7q" path="res://game/switches/cresset.tscn" id="9_jq4mr"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_b0de2"]
 _surfaces = [{
@@ -619,14 +619,10 @@ script = ExtResource("1_tlncs")
 [node name="Cressets" type="Node3D" parent="." unique_id=567721137]
 
 [node name="CressetInside" parent="Cressets" unique_id=528922892 instance=ExtResource("9_jq4mr")]
-transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, -5.6, 5.6, 0)
-is_interactable = false
-interaction_distance = 0.0
+transform = Transform3D(-4.371138e-08, 0, 1, 0, 1, 0, -1, 0, -4.371138e-08, 0, 5.6, 0)
 
 [node name="CressetOutside" parent="Cressets" unique_id=1917387765 instance=ExtResource("9_jq4mr")]
 transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, -5.6, 5.6, 0)
-is_interactable = false
-interaction_distance = 0.0
 
 [node name="Floor" type="Node3D" parent="." unique_id=636743254]
 

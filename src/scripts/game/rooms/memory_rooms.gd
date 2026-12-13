@@ -7,55 +7,46 @@ signal all_chests_opened()
 signal player_entered
 signal player_exited
 
-const MEMORY_ROOM_HORIZONTAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_horizontal.tscn")
+
 const MEMORY_ROOM_VERTICAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_vertical.tscn")
+const MEMORY_ROOM_HORIZONTAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_horizontal.tscn")
 
 var _rooms_count: int = 0
 
 
 func setup_rooms(stage_layout: StageLayout) -> void:
 	var room_transforms: Array[Transform3D] = stage_layout.memory_room_transforms
-	_rooms_count = room_transforms.size()
+	
 	for index: int in room_transforms.size():
 		var angle = fposmod(room_transforms[index].basis.get_euler().y, TAU)
-		var room: MemoryRoom = null
+		var memory_room: MemoryRoom = null
 		var inverted: bool = false
 		
 		if is_equal_approx(angle, fposmod(0, TAU)):
-			room = MEMORY_ROOM_VERTICAL_SCENE.instantiate() as MemoryRoom
+			memory_room = MEMORY_ROOM_VERTICAL_SCENE.instantiate() as MemoryRoom
 		 
 		if is_equal_approx(angle, fposmod(deg_to_rad(90), TAU)):
-			room = MEMORY_ROOM_HORIZONTAL_SCENE.instantiate() as MemoryRoom
+			memory_room = MEMORY_ROOM_HORIZONTAL_SCENE.instantiate() as MemoryRoom
 		
 		if is_equal_approx(angle, fposmod(deg_to_rad(180), TAU)):
-			room = MEMORY_ROOM_VERTICAL_SCENE.instantiate() as MemoryRoom
+			memory_room = MEMORY_ROOM_VERTICAL_SCENE.instantiate() as MemoryRoom
 			inverted = true
 		
 		if is_equal_approx(angle, fposmod(deg_to_rad(270), TAU)):
-			room = MEMORY_ROOM_HORIZONTAL_SCENE.instantiate() as MemoryRoom
+			memory_room = MEMORY_ROOM_HORIZONTAL_SCENE.instantiate() as MemoryRoom
 			inverted = true
 		
-		room.name = "MemoryRoom%d" % (index + 1)
-		room.transform = room_transforms[index]
-		room.rotation.y = 0.0
+		memory_room.name = "MemoryRoom%d" % (index + 1)
+		memory_room.transform = room_transforms[index]
+		memory_room.rotation.y = 0.0
 		if inverted:
-			room.rotate_y(deg_to_rad(180))
-		room.setup_room(stage_layout.session_seed, index)
-		room.chest_opened.connect(_on_chest_opened)
-		add_child(room)
-		var activator: Activator = room.get_node("Activator") as Activator
-		activator.body_entered.connect(_on_room_body_entered)
-		activator.body_exited.connect(_on_room_body_exited)
-
-
-func _on_room_body_entered(body: Node3D) -> void:
-	if body is Player:
-		player_entered.emit()
-
-
-func _on_room_body_exited(body: Node3D) -> void:
-	if body is Player:
-		player_exited.emit()
+			memory_room.rotate_y(deg_to_rad(180))
+		
+		memory_room.setup_room(stage_layout.session_seed, index)
+		memory_room.chest_opened.connect(_on_chest_opened)
+		memory_room.player_entered.connect(_on_player_entered)
+		memory_room.player_exited.connect(_on_player_exited)
+		add_child(memory_room)
 
 
 func _on_chest_opened(chest_index: int) -> void:
@@ -63,3 +54,11 @@ func _on_chest_opened(chest_index: int) -> void:
 	_rooms_count -= 1
 	if _rooms_count == 0:
 		all_chests_opened.emit()
+
+
+func _on_player_entered(_body: Node3D) -> void:
+	player_entered.emit()
+
+
+func _on_player_exited(_body: Node3D) -> void:
+	player_exited.emit()
