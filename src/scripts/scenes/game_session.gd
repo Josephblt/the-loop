@@ -194,7 +194,8 @@ func _on_acceptance_room_player_entered() -> void:
 
 func _on_acceptance_room_player_exited() -> void:
 	_acceptance_room.close_gates(false)
-
-
-func _on_maze_room_player_entered() -> void:
-	_memory_rooms.start_cinematic()
+	await get_tree().create_timer(1.0).timeout
+	_player.pause()
+	_memory_rooms.start_cinematics()
+	await _memory_rooms.cinematics_ended
+	_player.resume()

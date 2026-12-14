@@ -13,6 +13,8 @@ signal player_exited
 const MEMORY_ROOM_VERTICAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_vertical.tscn")
 const MEMORY_ROOM_HORIZONTAL_SCENE: PackedScene = preload("res://game/rooms/memory_rooms/memory_room_horizontal.tscn")
 
+@export var ui_fade: Fade
+
 var _rooms_count: int = 0
 
 
@@ -39,6 +41,7 @@ func setup_rooms(stage_layout: StageLayout) -> void:
 			inverted = true
 		
 		memory_room.name = "MemoryRoom%d" % (index + 1)
+		memory_room.ui_fade = ui_fade
 		memory_room.transform = room_transforms[index]
 		memory_room.rotation.y = 0.0
 		if inverted:
@@ -51,12 +54,12 @@ func setup_rooms(stage_layout: StageLayout) -> void:
 		add_child(memory_room)
 
 
-func start_cinematic() -> void:
+func start_cinematics() -> void:
 	cinematics_started.emit()
 	for memory_room in get_children():
 		if memory_room is MemoryRoom:
-			memory_room.start_cinematic()
-			await memory_room.cinematic_ended
+			memory_room.start_cinematics()
+			await memory_room.cinematics_ended
 	cinematics_ended.emit()
 
 

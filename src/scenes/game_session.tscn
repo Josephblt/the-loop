@@ -54,8 +54,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.6, 0, 0)
 [node name="MazeRoom" parent="Stage" unique_id=1279004019 instance=ExtResource("11_itwev")]
 unique_name_in_owner = true
 
-[node name="MemoryRooms" parent="Stage" unique_id=854210392 instance=ExtResource("11_memory_rooms")]
+[node name="MemoryRooms" parent="Stage" unique_id=854210392 node_paths=PackedStringArray("ui_fade") instance=ExtResource("11_memory_rooms")]
 unique_name_in_owner = true
+ui_fade = NodePath("../../UI/Fade")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=988538414]
 
@@ -65,6 +66,9 @@ unique_name_in_owner = true
 
 [node name="Fade" parent="UI" unique_id=2078346181 instance=ExtResource("18_itwev")]
 unique_name_in_owner = true
+interruptible = false
+enable_timer = false
+fade_duration = 1.0
 
 [node name="Message" parent="UI" unique_id=1346875019 instance=ExtResource("17_m2kmq")]
 unique_name_in_owner = true
@@ -79,8 +83,5 @@ color = Color(0.88235295, 0.8, 1, 1)
 [connection signal="resumed" from="Player" to="UI/Reticle" method="_on_player_resumed"]
 [connection signal="player_entered" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_player_entered"]
 [connection signal="player_exited" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_player_exited"]
-[connection signal="player_entered" from="Stage/MazeRoom" to="." method="_on_maze_room_player_entered"]
-[connection signal="all_chests_opened" from="Stage/MemoryRooms" to="." method="_on_memory_rooms_all_chests_opened"]
-[connection signal="chest_opened" from="Stage/MemoryRooms" to="." method="_on_memory_rooms_chest_opened"]
 [connection signal="message_hidden" from="UI/Message" to="." method="_on_message_message_hidden"]
 [connection signal="message_shown" from="UI/Message" to="." method="_on_message_message_shown"]

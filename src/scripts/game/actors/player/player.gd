@@ -132,4 +132,5 @@ func pause():
 
 func resume():
 	_controls_locked = false
+	camera.current = true
 	resumed.emit()
