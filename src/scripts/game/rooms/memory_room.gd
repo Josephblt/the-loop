@@ -8,7 +8,8 @@ signal player_entered
 signal player_exited
 
 
-const ORBIT_SPEED: float = 0.35
+const MIN_ORBIT_SPEED: float = 0.1
+const MAX_ORBIT_SPEED: float = 0.5
 const DISTANCE_VARIATION: float = 0.5
 const HEIGHT_VARIATION: float = 1
 
@@ -19,8 +20,9 @@ const HEIGHT_VARIATION: float = 1
 @onready var altar_left: FireFixture = %AltarLeft
 @onready var altar_right: FireFixture = %AltarRight
 
-var _session_seed: int
 var _chest_index: int
+var _orbit_speed: float = 0.3
+var _session_seed: int
 
 
 func _ready() -> void:
@@ -35,7 +37,7 @@ func _process(delta: float) -> void:
 func _orbit_camera(delta: float) -> void:
 	var pivot: Vector3 = chest.global_position
 	var offset: Vector3 = camera.global_position - pivot
-	offset = offset.rotated(Vector3.UP, ORBIT_SPEED * delta)
+	offset = offset.rotated(Vector3.UP, _orbit_speed * delta)
 	camera.global_position = pivot + offset
 	camera.look_at(pivot, Vector3.UP)
 
@@ -54,6 +56,7 @@ func _randomize_camera_start() -> void:
 	offset.z *= distance_scale
 	offset = offset.rotated(Vector3.UP, angle)
 
+	_orbit_speed = randomizer.randf_range(MIN_ORBIT_SPEED, MAX_ORBIT_SPEED)
 	camera.global_position = pivot + offset
 	camera.look_at(pivot, Vector3.UP)
 
@@ -61,7 +64,6 @@ func _randomize_camera_start() -> void:
 func setup_room(session_seed: int, chest_index: int) -> void:
 	_chest_index = chest_index
 	_session_seed = session_seed
-	print("Setting up memory room with session_seed: %d and chest_index: %d" % [_session_seed, _chest_index])
 	SceneRandomizer.randomize_scene(self, session_seed)
 
 

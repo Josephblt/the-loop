@@ -32,17 +32,19 @@ func _update_highlight(enabled: bool) -> void:
 
 func materialize(immediately: bool = false) -> void:
 	if immediately:
-		chest_animation_player.play("materialize_immediately")
+		chest_animation_player.play("materialize_immediately")		
 	else:
-		materialized.emit(self)
 		chest_animation_player.play("materialize")
+		await chest_animation_player.animation_finished
+		materialized.emit(self)
 
 
 func open(immediately: bool = false) -> void:
 	if immediately:
-		chest_animation_player.play("open_immediately")
+		chest_animation_player.play("open_immediately")		
 	else:
-		opened.emit(self)
 		chest_animation_player.play("open")
+		await chest_animation_player.animation_finished
+		opened.emit(self)
 	
 	
