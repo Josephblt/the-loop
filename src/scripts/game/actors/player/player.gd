@@ -13,6 +13,7 @@ const NORMAL_SPEED: float = 8.0
 const SLOW_SPEED: float = 1.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
+const WAKE_LID_COLOR: Color = Color(0.047058824, 0.019607844, 0.08235294)
 
 @onready var camera: Camera3D = %Camera3D
 @onready var raycast: RayCast3D = %RayCast3D
@@ -23,6 +24,7 @@ var _look_x: float = 0.0
 var _look_y: float = 0.0
 var _mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
 var _speed: float = NORMAL_SPEED
+var _waking_up: bool = false
 
 
 func _ready() -> void:
@@ -33,6 +35,56 @@ func _ready() -> void:
 func set_spawn_transform(spawn_transform: Transform3D) -> void:
 	transform = spawn_transform
 	_look_y = rotation_degrees.y
+
+
+func wake_up() -> void:
+	if _waking_up:
+		return
+	_waking_up = true
+	var was_locked: bool = _controls_locked
+	_controls_locked = true
+	velocity = Vector3.ZERO
+	camera.current = true
+
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "WakeUpEyelids"
+	layer.layer = 20
+	add_child(layer)
+	var top: ColorRect = _make_eyelid(layer, "UpperEyelid", 0.0, 0.5)
+	var bottom: ColorRect = _make_eyelid(layer, "LowerEyelid", 0.5, 1.0)
+
+	await _open_eyelids(top, bottom, 0.18, 0.35)
+	await get_tree().create_timer(0.12).timeout
+	await _close_eyelids(top, bottom, 0.14)
+	await get_tree().create_timer(0.25).timeout
+	await _open_eyelids(top, bottom, 0.5, 1.1)
+	layer.queue_free()
+	_controls_locked = was_locked
+	_waking_up = false
+
+
+func _make_eyelid(layer: CanvasLayer, lid_name: String, top_anchor: float, bottom_anchor: float) -> ColorRect:
+	var lid: ColorRect = ColorRect.new()
+	lid.name = lid_name
+	lid.color = WAKE_LID_COLOR
+	lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lid.anchor_right = 1.0
+	lid.anchor_top = top_anchor
+	lid.anchor_bottom = bottom_anchor
+	layer.add_child(lid)
+	return lid
+
+
+func _open_eyelids(top: ColorRect, bottom: ColorRect, opening: float, duration: float) -> void:
+	var tween: Tween = create_tween().set_parallel(true)
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(top, "anchor_bottom", 0.5 - opening, duration)
+	tween.tween_property(bottom, "anchor_top", 0.5 + opening, duration)
+	await tween.finished
+
+
+func _close_eyelids(top: ColorRect, bottom: ColorRect, duration: float) -> void:
+	await _open_eyelids(top, bottom, 0.0, duration)
 
 
 func _physics_process(_delta: float) -> void:

@@ -57,7 +57,8 @@ func _ready() -> void:
 	
 	_player.set_spawn_transform(_stage_layout.player_transform)
 
-	_fade.fade_in()
+	_fade.modulate.a = 0.0
+	_player.wake_up()
 
 	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
 
