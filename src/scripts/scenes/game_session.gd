@@ -198,4 +198,5 @@ func _on_acceptance_room_player_exited() -> void:
 	_player.pause()
 	_memory_rooms.start_cinematics()
 	await _memory_rooms.cinematics_ended
+	_fade.fade_in()
 	_player.resume()

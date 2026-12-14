@@ -4,6 +4,7 @@ extends Node3D
 
 signal cinematics_started
 signal cinematics_ended
+signal chest_materialized(chest_index: int)
 signal chest_opened(chest_index: int)
 signal all_chests_opened()
 signal player_entered
@@ -60,6 +61,8 @@ func start_cinematics() -> void:
 		if memory_room is MemoryRoom:
 			memory_room.start_cinematics()
 			await memory_room.cinematics_ended
+	
+	print("Cinematics ended for all memory rooms")
 	cinematics_ended.emit()
 
 
