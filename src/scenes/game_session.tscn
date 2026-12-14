@@ -66,6 +66,7 @@ ui_fade = NodePath("../../UI/Fade")
 
 [node name="Fade" parent="UI" unique_id=2078346181 instance=ExtResource("18_itwev")]
 unique_name_in_owner = true
+auto_start = false
 interruptible = false
 enable_timer = false
 fade_duration = 1.0

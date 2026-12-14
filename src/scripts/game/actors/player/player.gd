@@ -82,7 +82,7 @@ func _handle_chests() -> void:
 		chest_lost.emit(_active_chest)
 
 	if Input.is_action_just_pressed("Interact") and _active_chest:
-		_active_chest.trigger_interaction()
+		_active_chest.open()
 
 
 func _handle_gravity(delta: float) -> void:
