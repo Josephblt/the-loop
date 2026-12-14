@@ -2,8 +2,8 @@ class_name Chest
 extends Node3D
 
 
-signal chest_materialized(chest: Chest)
-signal chest_opened(chest: Chest)
+signal materialized(chest: Chest)
+signal opened(chest: Chest)
 
 
 const OUTLINE_LAYER: int = 2
@@ -30,10 +30,13 @@ func _update_highlight(enabled: bool) -> void:
 		cover.material_overlay = null
 
 
-func materialize() -> void:
-	chest_animation_player.play("materialize")
-	await chest_animation_player.animation_finished
-	emit_signal("chest_materialized", self)
+func materialize(immediately: bool = false) -> void:
+	if immediately:
+		chest_animation_player.play("materialize_immediately")
+	else:
+		chest_animation_player.play("materialize")
+		await chest_animation_player.animation_finished
+		emit_signal("materialized", self)
 
 
 func open(immediately: bool = false) -> void:
@@ -41,7 +44,7 @@ func open(immediately: bool = false) -> void:
 		chest_animation_player.play("open_immediately")
 	else:
 		chest_animation_player.play("open")
+		await chest_animation_player.animation_finished
+		emit_signal("opened", self)
 	
-	await chest_animation_player.animation_finished
-	emit_signal("chest_opened", self)
 	

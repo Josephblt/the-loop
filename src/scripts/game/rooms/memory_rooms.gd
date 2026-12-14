@@ -2,6 +2,8 @@ class_name MemoryRooms
 extends Node3D
 
 
+signal cinematics_started
+signal cinematics_ended
 signal chest_opened(chest_index: int)
 signal all_chests_opened()
 signal player_entered
@@ -47,6 +49,15 @@ func setup_rooms(stage_layout: StageLayout) -> void:
 		memory_room.player_entered.connect(_on_player_entered)
 		memory_room.player_exited.connect(_on_player_exited)
 		add_child(memory_room)
+
+
+func start_cinematic() -> void:
+	cinematics_started.emit()
+	for memory_room in get_children():
+		if memory_room is MemoryRoom:
+			memory_room.start_cinematic()
+			await memory_room.cinematic_ended
+	cinematics_ended.emit()
 
 
 func _on_chest_opened(chest_index: int) -> void:

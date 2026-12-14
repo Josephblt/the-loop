@@ -2,6 +2,10 @@ class_name MazeRoom
 extends Node3D
 
 
+signal player_entered
+signal player_exited
+
+
 const FLOOR_SCENE: PackedScene = preload("res://game/level/blocks/block_cracked_sm.tscn")
 const WALL_BROKEN_MD_SCENE: PackedScene = preload("res://game/level/walls/wall_broken_md.tscn")
 const WALL_BROKEN_SM_SCENE: PackedScene = preload("res://game/level/walls/wall_broken_sm.tscn")
@@ -31,7 +35,8 @@ func setup_room(stage_layout: StageLayout) -> void:
 			wall_parent = _small_walls
 
 		for stack_index: int in wall.stack_count:
-			var wall_instance: Node3D = _wall_scene(wall).instantiate() as Node3D
+			var wall_scene: PackedScene = _wall_scene(wall)
+			var wall_instance: Node3D = wall_scene.instantiate() as Node3D
 			wall_instance.name = "Wall%d_%d" % [index + 1, stack_index + 1]
 			wall_instance.transform = wall.transform
 			wall_instance.position.y += float(stack_index) * stage_layout.cell_size

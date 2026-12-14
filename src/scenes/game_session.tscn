@@ -79,6 +79,7 @@ color = Color(0.88235295, 0.8, 1, 1)
 [connection signal="resumed" from="Player" to="UI/Reticle" method="_on_player_resumed"]
 [connection signal="player_entered" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_player_entered"]
 [connection signal="player_exited" from="Stage/AcceptanceRoom" to="." method="_on_acceptance_room_player_exited"]
+[connection signal="player_entered" from="Stage/MazeRoom" to="." method="_on_maze_room_player_entered"]
 [connection signal="all_chests_opened" from="Stage/MemoryRooms" to="." method="_on_memory_rooms_all_chests_opened"]
 [connection signal="chest_opened" from="Stage/MemoryRooms" to="." method="_on_memory_rooms_chest_opened"]
 [connection signal="message_hidden" from="UI/Message" to="." method="_on_message_message_hidden"]
