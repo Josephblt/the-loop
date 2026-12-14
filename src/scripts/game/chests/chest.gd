@@ -2,7 +2,9 @@ class_name Chest
 extends Node3D
 
 
+signal materializing(chest: Chest)
 signal materialized(chest: Chest)
+signal opening(chest: Chest)
 signal opened(chest: Chest)
 
 
@@ -34,6 +36,7 @@ func materialize(immediately: bool = false) -> void:
 	if immediately:
 		chest_animation_player.play("materialize_immediately")		
 	else:
+		materializing.emit(self)
 		chest_animation_player.play("materialize")
 		await chest_animation_player.animation_finished
 		materialized.emit(self)
@@ -43,6 +46,7 @@ func open(immediately: bool = false) -> void:
 	if immediately:
 		chest_animation_player.play("open_immediately")		
 	else:
+		opening.emit(self)
 		chest_animation_player.play("open")
 		await chest_animation_player.animation_finished
 		opened.emit(self)
