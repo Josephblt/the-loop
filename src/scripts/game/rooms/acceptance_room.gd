@@ -35,14 +35,14 @@ func close_gate(stage: GriefStagesStack.GriefStages, immediately: bool) -> void:
 			anger_gate.close(immediately)
 			anger_altar_left.extinguish()
 			anger_altar_right.extinguish()
-		GriefStagesStack.GriefStages.DENIAL:
-			denial_gate.close(immediately)
-			denial_altar_left.extinguish()
-			denial_altar_right.extinguish()
 		GriefStagesStack.GriefStages.BARGAINING:
 			bargaining_gate.close(immediately)
 			bargaining_altar_left.extinguish()
 			bargaining_altar_right.extinguish()
+		GriefStagesStack.GriefStages.DENIAL:
+			denial_gate.close(immediately)
+			denial_altar_left.extinguish()
+			denial_altar_right.extinguish()
 		GriefStagesStack.GriefStages.DEPRESSION:
 			depression_gate.close(immediately)
 			depression_altar_left.extinguish()

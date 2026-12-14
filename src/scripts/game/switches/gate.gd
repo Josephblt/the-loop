@@ -35,3 +35,4 @@ func open(immediately: bool) -> void:
 		await animation_player.animation_finished
 
 	_closed = false
+	_closed = false

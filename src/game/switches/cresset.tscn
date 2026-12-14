@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://cvnpe5drc4s7q"]
 
+[ext_resource type="Script" uid="uid://bcxn012mvmomu" path="res://scripts/game/switches/fire_fixture.gd" id="1_2cxwr"]
 [ext_resource type="Texture2D" uid="uid://cs3ys44ittqo7" path="res://assets/textures/interactables/cresset.png" id="2_40rg0"]
 [ext_resource type="Material" uid="uid://dtf5ga5d2o3gb" path="res://assets/materials/interactables/cresset.tres" id="3_an032"]
-[ext_resource type="Script" uid="uid://bcxn012mvmomu" path="res://scripts/game/switches/fire_fixture.gd" id="4_2cxwr"]
 [ext_resource type="PackedScene" uid="uid://ci5ayfo0lm6xc" path="res://game/switches/fire.tscn" id="4_ujs5u"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h5o30"]
@@ -50,7 +50,7 @@ size = Vector3(0.7, 0.7, 0.90000004)
 [node name="Cresset" type="StaticBody3D" unique_id=865238]
 collision_layer = 5
 collision_mask = 2
-script = ExtResource("4_2cxwr")
+script = ExtResource("1_2cxwr")
 
 [node name="Fire" parent="." unique_id=1932394890 instance=ExtResource("4_ujs5u")]
 unique_name_in_owner = true
@@ -62,5 +62,6 @@ gi_mode = 2
 mesh = SubResource("ArrayMesh_04snb")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1210143456]
+unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0978193e-08, 4.0000005, -1.95)
 shape = SubResource("BoxShape3D_mc6p6")

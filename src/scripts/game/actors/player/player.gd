@@ -125,6 +125,41 @@ func _handle_speed() -> void:
 		_speed = FAST_SPEED
 
 
+func glance_at(targets: Array[Vector3], turn_duration: float = 0.75, hold_duration: float = 0.75) -> void:
+	if targets.is_empty():
+		return
+
+	var was_locked: bool = _controls_locked
+	var original_yaw: float = rotation_degrees.y
+	var original_pitch: float = camera.rotation_degrees.x
+	_controls_locked = true
+
+	for target: Vector3 in targets:
+		var direction: Vector3 = to_local(target) - camera.position
+		var horizontal_distance: float = Vector2(direction.x, direction.z).length()
+		var yaw_change: float = rad_to_deg(atan2(-direction.x, -direction.z))
+		var target_yaw: float = rotation_degrees.y + yaw_change
+		var target_pitch: float = clampf(rad_to_deg(atan2(direction.y, horizontal_distance)), -80.0, 80.0)
+
+		var turn: Tween = create_tween().set_parallel(true)
+		turn.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		turn.tween_property(self, "rotation_degrees:y", target_yaw, turn_duration)
+		turn.tween_property(camera, "rotation_degrees:x", target_pitch, turn_duration)
+		await turn.finished
+
+		await get_tree().create_timer(hold_duration).timeout
+
+	var return_turn: Tween = create_tween().set_parallel(true)
+	return_turn.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN_OUT)
+	return_turn.tween_property(self, "rotation_degrees:y", original_yaw, turn_duration * 1.2)
+	return_turn.tween_property(camera, "rotation_degrees:x", original_pitch, turn_duration * 1.2)
+	await return_turn.finished
+
+	_look_y = original_yaw
+	_look_x = original_pitch
+	_controls_locked = was_locked
+
+
 func pause():
 	_controls_locked = true
 	paused.emit()

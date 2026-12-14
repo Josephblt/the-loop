@@ -35,7 +35,7 @@ func setup_room(stage_layout: StageLayout) -> void:
 			var wall_instance: Node3D = wall_scene.instantiate() as Node3D
 			wall_instance.name = "Wall%d_%d" % [index + 1, stack_index + 1]
 			wall_instance.transform = wall.transform
-			wall_instance.position.y += float(stack_index) * stage_layout.cell_size
+			wall_instance.position.y += float(stack_index) * stage_layout.CELL_SIZE
 			wall_parent.add_child(wall_instance)
 
 	SceneRandomizer.randomize_scene(self, stage_layout.session_seed)

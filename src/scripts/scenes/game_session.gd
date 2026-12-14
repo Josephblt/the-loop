@@ -193,10 +193,5 @@ func _on_acceptance_room_player_entered() -> void:
 
 
 func _on_acceptance_room_player_exited() -> void:
-	_acceptance_room.close_gates(false)
-	await get_tree().create_timer(1.0).timeout
-	_player.pause()
-	_memory_rooms.start_cinematics()
-	await _memory_rooms.cinematics_ended
-	_fade.fade_in()
-	_player.resume()
+	_acceptance_room.close_gate(_grief_stages_stack.peek(), false)
+
