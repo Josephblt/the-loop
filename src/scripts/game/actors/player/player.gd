@@ -46,34 +46,35 @@ func wake_up() -> void:
 	velocity = Vector3.ZERO
 	camera.current = true
 	var side: float = -1.0 if randi_range(0, 1) == 0 else 1.0
+	var lying_rotation: Vector3 = Vector3(randf_range(-18.0, -5.0), side * randf_range(60.0, 85.0), side * randf_range(70.0, 88.0))
 	camera.position = Vector3(0.0, 0.4, 0.0)
-	camera.rotation_degrees = Vector3(-10.0, side * 75.0, side * 80.0)
+	camera.rotation_degrees = lying_rotation
 	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
 	eyelid_mask.material = mask_material
 	eyelid_mask.visible = true
 	mask_material.set_shader_parameter("open_amount", 0.0)
 
-	await _open_eyelids(mask_material, 0.18, 0.9)
-	await get_tree().create_timer(0.5).timeout
-	await _open_eyelids(mask_material, 0.0, 0.5)
-	await get_tree().create_timer(0.35).timeout
-	await _open_eyelids(mask_material, 0.35, 0.6)
-	await get_tree().create_timer(0.25).timeout
-	await _open_eyelids(mask_material, 0.0, 0.3)
-	await get_tree().create_timer(0.2).timeout
-	await _open_eyelids(mask_material, 0.55, 0.4)
-	await get_tree().create_timer(0.12).timeout
-	await _open_eyelids(mask_material, 0.0, 0.2)
-	await get_tree().create_timer(0.12).timeout
+	await _blink_awake(mask_material)
 	await _open_eyelids(mask_material, 0.45, 0.55)
 	var rising: Tween = create_tween()
-	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 2.4)
+	rising.tween_method(_set_wake_pose.bind(lying_rotation), 0.0, 1.0, 2.4)
 	await rising.finished
 	await _open_eyelids(mask_material, 1.0, 0.6)
 	eyelid_mask.visible = false
 	_look_x = 0.0
 	_controls_locked = was_locked
 	_waking_up = false
+
+
+func _blink_awake(mask_material: ShaderMaterial) -> void:
+	var blink_count: int = randi_range(2, 4)
+	for index: int in blink_count:
+		var pace: float = pow(0.7, float(index)) * randf_range(0.9, 1.1)
+		var opening: float = clampf(0.18 + float(index) * 0.17 + randf_range(-0.03, 0.03), 0.12, 0.65)
+		await _open_eyelids(mask_material, opening, 0.9 * pace)
+		await get_tree().create_timer(0.5 * pace).timeout
+		await _open_eyelids(mask_material, 0.0, 0.5 * pace)
+		await get_tree().create_timer(0.35 * pace).timeout
 
 
 func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: float) -> void:
@@ -83,14 +84,13 @@ func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: floa
 	await tween.finished
 
 
-func _set_wake_pose(progress: float, side: float) -> void:
+func _set_wake_pose(progress: float, lying_rotation: Vector3) -> void:
 	var lying: Vector3 = Vector3(0.0, 0.4, 0.0)
 	var looking_up: Vector3 = Vector3(0.0, 0.45, 0.0)
 	var sitting: Vector3 = Vector3(0.0, 1.75, 0.0)
 	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
-	var lying_rotation: Vector3 = Vector3(-10.0, side * 75.0, side * 80.0)
-	var up_rotation: Vector3 = Vector3(-65.0, side * 50.0, side * 60.0)
-	var sitting_rotation: Vector3 = Vector3(12.0, side * 15.0, side * 10.0)
+	var up_rotation: Vector3 = Vector3(-65.0, lying_rotation.y * 0.67, lying_rotation.z * 0.75)
+	var sitting_rotation: Vector3 = Vector3(12.0, lying_rotation.y * 0.2, lying_rotation.z * 0.125)
 
 	if progress < 0.25:
 		var amount: float = smoothstep(0.0, 0.25, progress)
