@@ -15,8 +15,8 @@ const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
 const HEAD_HEIGHT: float = 3.0
 const BOB_STEP_DISTANCE: float = 5.0
-const BOB_SIDE_AMOUNT: float = 0.075
-const BOB_UP_AMOUNT: float = 0.2
+const BOB_SIDE_AMOUNT: float = 0.14
+const BOB_UP_AMOUNT: float = 0.09
 
 @onready var camera: Camera3D = %Camera3D
 @onready var raycast: RayCast3D = %RayCast3D
