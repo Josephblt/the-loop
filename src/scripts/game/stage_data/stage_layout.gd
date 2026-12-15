@@ -2,6 +2,7 @@ class_name StageLayout
 extends Resource
 
 const CELL_SIZE: float = 5.6
+const ACCEPTANCE_PLATFORM_HEIGHT: float = 1.6
 
 @export var maze_size: int = 71
 @export var grief_room_size: int = 7
@@ -125,7 +126,7 @@ func _calculate_acceptance_enemy_transform(stage_seed: int) -> Transform3D:
 func _calculate_player_transform(_grief_stage: GriefStagesStack.GriefStages) -> Transform3D:
 	var direction: Vector3 = _maze_enemy_transform.origin
 	direction.y = 0.0
-	return Transform3D(Basis.looking_at(direction, Vector3.UP), Vector3.ZERO)
+	return Transform3D(Basis.looking_at(direction, Vector3.UP), Vector3.UP * ACCEPTANCE_PLATFORM_HEIGHT)
 
 
 func _calculate_memory_rooms_transforms() -> Array[Transform3D]:

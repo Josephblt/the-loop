@@ -46,7 +46,7 @@ func wake_up() -> void:
 	velocity = Vector3.ZERO
 	camera.current = true
 	var side: float = -1.0 if randi_range(0, 1) == 0 else 1.0
-	camera.position = Vector3(0.0, 1.0, 0.0)
+	camera.position = Vector3(0.0, 0.4, 0.0)
 	camera.rotation_degrees = Vector3(-25.0, side * 15.0, side * 10.0)
 	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
 	eyelid_mask.material = mask_material
@@ -76,8 +76,8 @@ func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: floa
 
 
 func _set_wake_pose(progress: float, side: float) -> void:
-	var lying: Vector3 = Vector3(0.0, 1.0, 0.0)
-	var looking_up: Vector3 = Vector3(0.0, 1.05, 0.0)
+	var lying: Vector3 = Vector3(0.0, 0.4, 0.0)
+	var looking_up: Vector3 = Vector3(0.0, 0.45, 0.0)
 	var sitting: Vector3 = Vector3(0.0, 1.75, 0.0)
 	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
 	var lying_rotation: Vector3 = Vector3(-25.0, side * 15.0, side * 10.0)
