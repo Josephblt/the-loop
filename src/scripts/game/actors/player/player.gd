@@ -15,8 +15,8 @@ const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
 const HEAD_HEIGHT: float = 3.0
 const BOB_STEP_DISTANCE: float = 5.0
-const BOB_SIDE_AMOUNT: float = 0.05
-const BOB_UP_AMOUNT: float = 0.1
+const BOB_SIDE_AMOUNT: float = 0.075
+const BOB_UP_AMOUNT: float = 0.2
 
 @onready var camera: Camera3D = %Camera3D
 @onready var raycast: RayCast3D = %RayCast3D
@@ -31,6 +31,9 @@ var _speed: float = NORMAL_SPEED
 var _waking_up: bool = false
 var _bob_phase: float = 0.0
 var _bob_strength: float = 0.0
+var _bob_stride_scale: float = 1.0
+var _bob_height_scale: float = 1.0
+var _bob_side_scale: float = 1.0
 
 
 func _ready() -> void:
@@ -128,12 +131,20 @@ func _update_head_bob(delta: float, previous_position: Vector3) -> void:
 	var displacement: Vector3 = global_position - previous_position
 	var distance: float = Vector2(displacement.x, displacement.z).length()
 	var movement_speed: float = distance / maxf(delta, 0.0001)
-	var target_strength: float = clampf(movement_speed / FAST_SPEED, 0.0, 1.0) if is_on_floor() else 0.0
+	var target_strength: float = 0.0
+	if is_on_floor() and movement_speed > 0.1:
+		target_strength = clampf(0.25 + movement_speed / FAST_SPEED * 0.75, 0.0, 1.0)
 	_bob_strength = move_toward(_bob_strength, target_strength, delta * 4.0)
-	_bob_phase += distance * TAU / BOB_STEP_DISTANCE
+	var previous_step: int = floori(_bob_phase / PI)
+	_bob_phase += distance * TAU / (BOB_STEP_DISTANCE * _bob_stride_scale)
+	if floori(_bob_phase / PI) != previous_step:
+		_bob_stride_scale = randf_range(0.85, 1.15)
+		_bob_height_scale = randf_range(0.8, 1.2)
+		_bob_side_scale = randf_range(0.75, 1.25)
+	_bob_phase = fposmod(_bob_phase, TAU)
 	camera.position = Vector3(
-		sin(_bob_phase) * BOB_SIDE_AMOUNT * _bob_strength,
-		HEAD_HEIGHT + absf(sin(_bob_phase)) * BOB_UP_AMOUNT * _bob_strength,
+		sin(_bob_phase) * BOB_SIDE_AMOUNT * _bob_side_scale * _bob_strength,
+		HEAD_HEIGHT + sin(_bob_phase * 2.0) * BOB_UP_AMOUNT * _bob_height_scale * _bob_strength,
 		0.0
 	)
 
