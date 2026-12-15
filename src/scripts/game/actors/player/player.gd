@@ -51,7 +51,7 @@ func wake_up() -> void:
 	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
 	eyelid_mask.material = mask_material
 	eyelid_mask.visible = true
-	mask_material.set_shader_parameter("opening", 0.0)
+	mask_material.set_shader_parameter("open_amount", 0.0)
 
 	await _open_eyelids(mask_material, 0.28, 0.35)
 	await get_tree().create_timer(0.12).timeout
@@ -59,7 +59,7 @@ func wake_up() -> void:
 	await get_tree().create_timer(0.25).timeout
 	var opening: Tween = create_tween().set_parallel(true)
 	opening.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	opening.tween_property(mask_material, "shader_parameter/opening", 1.0, 1.1)
+	opening.tween_property(mask_material, "shader_parameter/open_amount", 1.0, 1.1)
 	opening.tween_property(camera, "rotation_degrees", Vector3(-55.0, side * 45.0, side * 25.0), 1.1)
 	await opening.finished
 	await get_tree().create_timer(0.25).timeout
@@ -75,7 +75,7 @@ func wake_up() -> void:
 func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: float) -> void:
 	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(mask_material, "shader_parameter/opening", opening, duration)
+	tween.tween_property(mask_material, "shader_parameter/open_amount", opening, duration)
 	await tween.finished
 
 
