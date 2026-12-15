@@ -47,22 +47,29 @@ func wake_up() -> void:
 	camera.current = true
 	var side: float = -1.0 if randi_range(0, 1) == 0 else 1.0
 	camera.position = Vector3(0.0, 0.4, 0.0)
-	camera.rotation_degrees = Vector3(-25.0, side * 15.0, side * 10.0)
+	camera.rotation_degrees = Vector3(-10.0, side * 75.0, side * 5.0)
 	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
 	eyelid_mask.material = mask_material
 	eyelid_mask.visible = true
 	mask_material.set_shader_parameter("open_amount", 0.0)
 
-	await _open_eyelids(mask_material, 0.28, 0.35)
-	await get_tree().create_timer(0.12).timeout
-	await _open_eyelids(mask_material, 0.0, 0.14)
+	await _open_eyelids(mask_material, 0.18, 0.9)
+	await get_tree().create_timer(0.5).timeout
+	await _open_eyelids(mask_material, 0.0, 0.5)
+	await get_tree().create_timer(0.35).timeout
+	await _open_eyelids(mask_material, 0.35, 0.6)
 	await get_tree().create_timer(0.25).timeout
-	var rising: Tween = create_tween().set_parallel(true)
-	rising.set_trans(Tween.TRANS_LINEAR)
-	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 3.4)
-	rising.tween_property(mask_material, "shader_parameter/open_amount", 1.0, 1.1)
-	await rising.finished
+	await _open_eyelids(mask_material, 0.0, 0.3)
+	await get_tree().create_timer(0.2).timeout
+	await _open_eyelids(mask_material, 0.55, 0.4)
+	await get_tree().create_timer(0.12).timeout
+	await _open_eyelids(mask_material, 0.0, 0.2)
+	await get_tree().create_timer(0.12).timeout
+	await _open_eyelids(mask_material, 1.0, 0.55)
 	eyelid_mask.visible = false
+	var rising: Tween = create_tween()
+	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 3.4)
+	await rising.finished
 	_look_x = 0.0
 	_controls_locked = was_locked
 	_waking_up = false
@@ -80,9 +87,9 @@ func _set_wake_pose(progress: float, side: float) -> void:
 	var looking_up: Vector3 = Vector3(0.0, 0.45, 0.0)
 	var sitting: Vector3 = Vector3(0.0, 1.75, 0.0)
 	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
-	var lying_rotation: Vector3 = Vector3(-25.0, side * 15.0, side * 10.0)
-	var up_rotation: Vector3 = Vector3(-65.0, side * 10.0, side * 7.0)
-	var sitting_rotation: Vector3 = Vector3(-18.0, side * 5.0, side * 3.0)
+	var lying_rotation: Vector3 = Vector3(-10.0, side * 75.0, side * 5.0)
+	var up_rotation: Vector3 = Vector3(-65.0, side * 50.0, side * 4.0)
+	var sitting_rotation: Vector3 = Vector3(-18.0, side * 15.0, side * 2.0)
 
 	if progress < 0.3:
 		var amount: float = smoothstep(0.0, 0.3, progress)
