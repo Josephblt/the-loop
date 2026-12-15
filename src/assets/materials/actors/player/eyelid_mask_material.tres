@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c74v71jrlfoob"]
+
+[ext_resource type="Shader" uid="uid://diakllg5i4emx" path="res://shaders/eyelid_mask.gdshader" id="1_mgeyh"]
+
+[resource]
+shader = ExtResource("1_mgeyh")
+shader_parameter/open_amount = 0.0
+shader_parameter/edge_blur_amount = 0.5
+shader_parameter/eye_size = 0.75
+shader_parameter/eye_separation = 0.5

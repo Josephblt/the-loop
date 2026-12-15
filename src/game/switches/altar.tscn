@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bcxn012mvmomu" path="res://scripts/game/switches/fire_fixture.gd" id="1_mc6p6"]
 [ext_resource type="PackedScene" uid="uid://ci5ayfo0lm6xc" path="res://game/switches/fire.tscn" id="2_gidtq"]
-[ext_resource type="Material" uid="uid://0sp8exud2fvb" path="res://assets/materials/interactables/altar.tres" id="3_fp22o"]
+[ext_resource type="Material" uid="uid://0sp8exud2fvb" path="res://assets/materials/switches/altar.tres" id="3_fp22o"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_j5kvm"]
 _surfaces = [{

@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://d2cno3ed2uske" path="res://scripts/game/ui/outline.gd" id="1_outline"]
-[ext_resource type="Material" uid="uid://0y0hhoo7hqlx" path="res://assets/materials/interactables/outline_material.tres" id="2_material"]
+[ext_resource type="Material" uid="uid://0y0hhoo7hqlx" path="res://assets/materials/ui/outline_material.tres" id="2_material"]
 
 [node name="Outline" type="TextureRect"]
 material = ExtResource("2_material")

@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://esslh7fta828"]
 
 [ext_resource type="Script" uid="uid://bxw8n4e25palv" path="res://scripts/game/chests/chest.gd" id="1_yxmji"]
-[ext_resource type="Texture2D" uid="uid://b170hc6sp5x33" path="res://assets/textures/interactables/chest/chest_cover.png" id="2_yxmji"]
+[ext_resource type="Texture2D" uid="uid://b170hc6sp5x33" path="res://assets/textures/chest/chest_cover.png" id="2_yxmji"]
 [ext_resource type="Shader" uid="uid://dg8c2lpvqxsgg" path="res://shaders/dissolve_with_glowing_edge.gdshader" id="3_f3cv6"]
-[ext_resource type="Texture2D" uid="uid://d1htv1poctbcb" path="res://assets/textures/interactables/chest/chest_base_gold.png" id="4_78xc1"]
+[ext_resource type="Texture2D" uid="uid://d1htv1poctbcb" path="res://assets/textures/chest/chest_base_gold.png" id="4_78xc1"]
 [ext_resource type="AudioStream" uid="uid://df1ghudtvy2jb" path="res://assets/sounds/sfx/chest/chest_open.tres" id="6_3j8aq"]
 [ext_resource type="AudioStream" uid="uid://dalo5w8flb3ha" path="res://assets/sounds/sfx/chest/chest_materialize.tres" id="6_h8u4u"]
 

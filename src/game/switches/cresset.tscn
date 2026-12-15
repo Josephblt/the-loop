@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://cvnpe5drc4s7q"]
 
 [ext_resource type="Script" uid="uid://bcxn012mvmomu" path="res://scripts/game/switches/fire_fixture.gd" id="1_2cxwr"]
-[ext_resource type="Texture2D" uid="uid://cs3ys44ittqo7" path="res://assets/textures/interactables/cresset.png" id="2_40rg0"]
-[ext_resource type="Material" uid="uid://dtf5ga5d2o3gb" path="res://assets/materials/interactables/cresset.tres" id="3_an032"]
+[ext_resource type="Texture2D" uid="uid://cs3ys44ittqo7" path="res://assets/textures/switches/cresset.png" id="2_40rg0"]
+[ext_resource type="Material" uid="uid://dtf5ga5d2o3gb" path="res://assets/materials/switches/cresset.tres" id="3_an032"]
 [ext_resource type="PackedScene" uid="uid://ci5ayfo0lm6xc" path="res://game/switches/fire.tscn" id="4_ujs5u"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h5o30"]
