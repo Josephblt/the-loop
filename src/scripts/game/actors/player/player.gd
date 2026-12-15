@@ -13,10 +13,10 @@ const NORMAL_SPEED: float = 8.0
 const SLOW_SPEED: float = 1.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
-const WAKE_LID_COLOR: Color = Color(0.047058824, 0.019607844, 0.08235294)
 
 @onready var camera: Camera3D = %Camera3D
 @onready var raycast: RayCast3D = %RayCast3D
+@onready var eyelid_mask: ColorRect = %EyelidMask
 
 var _active_chest: Chest
 var _controls_locked: bool = false
@@ -45,46 +45,26 @@ func wake_up() -> void:
 	_controls_locked = true
 	velocity = Vector3.ZERO
 	camera.current = true
+	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
+	eyelid_mask.material = mask_material
+	eyelid_mask.visible = true
+	mask_material.set_shader_parameter("opening", 0.0)
 
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.name = "WakeUpEyelids"
-	layer.layer = 20
-	add_child(layer)
-	var top: ColorRect = _make_eyelid(layer, "UpperEyelid", 0.0, 0.5)
-	var bottom: ColorRect = _make_eyelid(layer, "LowerEyelid", 0.5, 1.0)
-
-	await _open_eyelids(top, bottom, 0.18, 0.35)
+	await _open_eyelids(mask_material, 0.28, 0.35)
 	await get_tree().create_timer(0.12).timeout
-	await _close_eyelids(top, bottom, 0.14)
+	await _open_eyelids(mask_material, 0.0, 0.14)
 	await get_tree().create_timer(0.25).timeout
-	await _open_eyelids(top, bottom, 0.5, 1.1)
-	layer.queue_free()
+	await _open_eyelids(mask_material, 1.0, 1.1)
+	eyelid_mask.visible = false
 	_controls_locked = was_locked
 	_waking_up = false
 
 
-func _make_eyelid(layer: CanvasLayer, lid_name: String, top_anchor: float, bottom_anchor: float) -> ColorRect:
-	var lid: ColorRect = ColorRect.new()
-	lid.name = lid_name
-	lid.color = WAKE_LID_COLOR
-	lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lid.anchor_right = 1.0
-	lid.anchor_top = top_anchor
-	lid.anchor_bottom = bottom_anchor
-	layer.add_child(lid)
-	return lid
-
-
-func _open_eyelids(top: ColorRect, bottom: ColorRect, opening: float, duration: float) -> void:
-	var tween: Tween = create_tween().set_parallel(true)
+func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: float) -> void:
+	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(top, "anchor_bottom", 0.5 - opening, duration)
-	tween.tween_property(bottom, "anchor_top", 0.5 + opening, duration)
+	tween.tween_property(mask_material, "shader_parameter/opening", opening, duration)
 	await tween.finished
-
-
-func _close_eyelids(top: ColorRect, bottom: ColorRect, duration: float) -> void:
-	await _open_eyelids(top, bottom, 0.0, duration)
 
 
 func _physics_process(_delta: float) -> void:

@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://b0lvfjr4ff8hl"]
 
 [ext_resource type="Script" uid="uid://dwj8clsjj6iqy" path="res://scripts/game/actors/player/player.gd" id="1_8itsh"]
+[ext_resource type="Shader" path="res://game/actors/eyelid_mask.gdshader" id="2_eyelid"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eyelid"]
+shader = ExtResource("2_eyelid")
+shader_parameter/opening = 0.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vapkq"]
 radius = 1.0
@@ -37,3 +42,16 @@ debug_shape_thickness = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 doppler_tracking = 2
 current = true
+
+[node name="WakeUpEyelids" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="EyelidMask" type="ColorRect" parent="WakeUpEyelids"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_eyelid")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
