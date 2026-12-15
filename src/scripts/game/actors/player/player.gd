@@ -65,11 +65,12 @@ func wake_up() -> void:
 	await get_tree().create_timer(0.12).timeout
 	await _open_eyelids(mask_material, 0.0, 0.2)
 	await get_tree().create_timer(0.12).timeout
-	await _open_eyelids(mask_material, 1.0, 0.55)
-	eyelid_mask.visible = false
+	await _open_eyelids(mask_material, 0.45, 0.55)
 	var rising: Tween = create_tween()
 	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 2.4)
 	await rising.finished
+	await _open_eyelids(mask_material, 1.0, 0.6)
+	eyelid_mask.visible = false
 	_look_x = 0.0
 	_controls_locked = was_locked
 	_waking_up = false
