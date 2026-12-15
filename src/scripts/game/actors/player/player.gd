@@ -46,8 +46,8 @@ func wake_up() -> void:
 	velocity = Vector3.ZERO
 	camera.current = true
 	var side: float = -1.0 if randi_range(0, 1) == 0 else 1.0
-	camera.position = Vector3(0.0, 0.9, 0.0)
-	camera.rotation_degrees = Vector3(15.0, side * 65.0, side * 55.0)
+	camera.position = Vector3(0.0, 1.0, 0.0)
+	camera.rotation_degrees = Vector3(-25.0, side * 15.0, side * 10.0)
 	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
 	eyelid_mask.material = mask_material
 	eyelid_mask.visible = true
@@ -57,15 +57,11 @@ func wake_up() -> void:
 	await get_tree().create_timer(0.12).timeout
 	await _open_eyelids(mask_material, 0.0, 0.14)
 	await get_tree().create_timer(0.25).timeout
-	var opening: Tween = create_tween().set_parallel(true)
-	opening.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	opening.tween_property(mask_material, "shader_parameter/open_amount", 1.0, 1.1)
-	opening.tween_property(camera, "rotation_degrees", Vector3(-55.0, side * 45.0, side * 25.0), 1.1)
-	await opening.finished
-	await get_tree().create_timer(0.25).timeout
-	await _move_head(Vector3(0.0, 1.75, 0.0), Vector3(-15.0, side * 20.0, side * 8.0), 1.2)
-	await get_tree().create_timer(0.25).timeout
-	await _move_head(Vector3(0.0, 3.0, 0.0), Vector3.ZERO, 1.5)
+	var rising: Tween = create_tween().set_parallel(true)
+	rising.set_trans(Tween.TRANS_LINEAR)
+	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 3.4)
+	rising.tween_property(mask_material, "shader_parameter/open_amount", 1.0, 1.1)
+	await rising.finished
 	eyelid_mask.visible = false
 	_look_x = 0.0
 	_controls_locked = was_locked
@@ -79,12 +75,27 @@ func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: floa
 	await tween.finished
 
 
-func _move_head(target_position: Vector3, target_rotation: Vector3, duration: float) -> void:
-	var tween: Tween = create_tween().set_parallel(true)
-	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(camera, "position", target_position, duration)
-	tween.tween_property(camera, "rotation_degrees", target_rotation, duration)
-	await tween.finished
+func _set_wake_pose(progress: float, side: float) -> void:
+	var lying: Vector3 = Vector3(0.0, 1.0, 0.0)
+	var looking_up: Vector3 = Vector3(0.0, 1.05, 0.0)
+	var sitting: Vector3 = Vector3(0.0, 1.75, 0.0)
+	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
+	var lying_rotation: Vector3 = Vector3(-25.0, side * 15.0, side * 10.0)
+	var up_rotation: Vector3 = Vector3(-65.0, side * 10.0, side * 7.0)
+	var sitting_rotation: Vector3 = Vector3(-18.0, side * 5.0, side * 3.0)
+
+	if progress < 0.3:
+		var amount: float = smoothstep(0.0, 0.3, progress)
+		camera.position = lying.lerp(looking_up, amount)
+		camera.rotation_degrees = lying_rotation.lerp(up_rotation, amount)
+	elif progress < 0.65:
+		var amount: float = smoothstep(0.3, 0.65, progress)
+		camera.position = looking_up.lerp(sitting, amount)
+		camera.rotation_degrees = up_rotation.lerp(sitting_rotation, amount)
+	else:
+		var amount: float = smoothstep(0.65, 1.0, progress)
+		camera.position = sitting.lerp(standing, amount)
+		camera.rotation_degrees = sitting_rotation.lerp(Vector3.ZERO, amount)
 
 
 func _physics_process(_delta: float) -> void:
