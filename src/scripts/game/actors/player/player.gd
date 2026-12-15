@@ -68,7 +68,7 @@ func wake_up() -> void:
 	await _open_eyelids(mask_material, 1.0, 0.55)
 	eyelid_mask.visible = false
 	var rising: Tween = create_tween()
-	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 3.4)
+	rising.tween_method(_set_wake_pose.bind(side), 0.0, 1.0, 2.4)
 	await rising.finished
 	_look_x = 0.0
 	_controls_locked = was_locked
@@ -89,18 +89,18 @@ func _set_wake_pose(progress: float, side: float) -> void:
 	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
 	var lying_rotation: Vector3 = Vector3(-10.0, side * 75.0, side * 80.0)
 	var up_rotation: Vector3 = Vector3(-65.0, side * 50.0, side * 60.0)
-	var sitting_rotation: Vector3 = Vector3(-18.0, side * 15.0, side * 10.0)
+	var sitting_rotation: Vector3 = Vector3(12.0, side * 15.0, side * 10.0)
 
-	if progress < 0.3:
-		var amount: float = smoothstep(0.0, 0.3, progress)
+	if progress < 0.25:
+		var amount: float = smoothstep(0.0, 0.25, progress)
 		camera.position = lying.lerp(looking_up, amount)
 		camera.rotation_degrees = lying_rotation.lerp(up_rotation, amount)
-	elif progress < 0.65:
-		var amount: float = smoothstep(0.3, 0.65, progress)
+	elif progress < 0.6:
+		var amount: float = smoothstep(0.25, 0.6, progress)
 		camera.position = looking_up.lerp(sitting, amount)
 		camera.rotation_degrees = up_rotation.lerp(sitting_rotation, amount)
 	else:
-		var amount: float = smoothstep(0.65, 1.0, progress)
+		var amount: float = smoothstep(0.6, 1.0, progress)
 		camera.position = sitting.lerp(standing, amount)
 		camera.rotation_degrees = sitting_rotation.lerp(Vector3.ZERO, amount)
 
