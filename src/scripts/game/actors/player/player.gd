@@ -13,6 +13,10 @@ const NORMAL_SPEED: float = 8.0
 const SLOW_SPEED: float = 1.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
+const HEAD_HEIGHT: float = 3.0
+const BOB_STEP_DISTANCE: float = 5.0
+const BOB_SIDE_AMOUNT: float = 0.05
+const BOB_UP_AMOUNT: float = 0.1
 
 @onready var camera: Camera3D = %Camera3D
 @onready var raycast: RayCast3D = %RayCast3D
@@ -25,6 +29,8 @@ var _look_y: float = 0.0
 var _mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
 var _speed: float = NORMAL_SPEED
 var _waking_up: bool = false
+var _bob_phase: float = 0.0
+var _bob_strength: float = 0.0
 
 
 func _ready() -> void:
@@ -113,7 +119,28 @@ func _physics_process(_delta: float) -> void:
 	_handle_movement()
 	_handle_gravity(_delta)
 
+	var previous_position: Vector3 = global_position
 	move_and_slide()
+	_update_head_bob(_delta, previous_position)
+
+
+func _update_head_bob(delta: float, previous_position: Vector3) -> void:
+	var displacement: Vector3 = global_position - previous_position
+	var distance: float = Vector2(displacement.x, displacement.z).length()
+	var movement_speed: float = distance / maxf(delta, 0.0001)
+	var target_strength: float = clampf(movement_speed / FAST_SPEED, 0.0, 1.0) if is_on_floor() else 0.0
+	_bob_strength = move_toward(_bob_strength, target_strength, delta * 4.0)
+	_bob_phase += distance * TAU / BOB_STEP_DISTANCE
+	camera.position = Vector3(
+		sin(_bob_phase) * BOB_SIDE_AMOUNT * _bob_strength,
+		HEAD_HEIGHT + absf(sin(_bob_phase)) * BOB_UP_AMOUNT * _bob_strength,
+		0.0
+	)
+
+
+func _reset_head_bob() -> void:
+	_bob_strength = 0.0
+	camera.position = Vector3(0.0, HEAD_HEIGHT, 0.0)
 
 
 func _input(event: InputEvent) -> void:
@@ -200,6 +227,7 @@ func glance_at(targets: Array[Vector3], turn_duration: float = 0.75, hold_durati
 	if targets.is_empty():
 		return
 
+	_reset_head_bob()
 	var was_locked: bool = _controls_locked
 	var original_yaw: float = rotation_degrees.y
 	var original_pitch: float = camera.rotation_degrees.x
@@ -233,6 +261,7 @@ func glance_at(targets: Array[Vector3], turn_duration: float = 0.75, hold_durati
 
 func pause():
 	_controls_locked = true
+	_reset_head_bob()
 	paused.emit()
 
 
