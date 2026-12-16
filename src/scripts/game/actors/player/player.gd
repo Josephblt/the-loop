@@ -66,7 +66,7 @@ func wake_up() -> void:
 	await _blink_awake(mask_material)
 	await _open_eyelids(mask_material, 0.45, 0.55)
 	var rising: Tween = create_tween()
-	rising.tween_method(_set_wake_pose.bind(lying_rotation), 0.0, 1.0, 2.4)
+	rising.tween_method(_set_wake_pose.bind(lying_rotation), 0.0, 1.0, 2.1)
 	await rising.finished
 	await _open_eyelids(mask_material, 1.0, 0.6)
 	eyelid_mask.visible = false
@@ -110,9 +110,14 @@ func _set_wake_pose(progress: float, lying_rotation: Vector3) -> void:
 		camera.position = looking_up.lerp(sitting, amount)
 		camera.rotation_degrees = up_rotation.lerp(sitting_rotation, amount)
 	else:
-		var amount: float = smoothstep(0.6, 1.0, progress)
-		camera.position = sitting.lerp(standing, amount)
-		camera.rotation_degrees = sitting_rotation.lerp(Vector3.ZERO, amount)
+		var amount: float = smoothstep(0.6, 0.89, progress)
+		if progress < 0.89:
+			camera.position = sitting.lerp(standing + Vector3(0.0, 0.06, 0.0), amount)
+			camera.rotation_degrees = sitting_rotation.lerp(Vector3(-2.0, 0.0, 0.0), amount)
+		else:
+			var settle: float = smoothstep(0.89, 1.0, progress)
+			camera.position = (standing + Vector3(0.0, 0.06, 0.0)).lerp(standing, settle)
+			camera.rotation_degrees = Vector3(-2.0, 0.0, 0.0).lerp(Vector3.ZERO, settle)
 
 
 func _physics_process(_delta: float) -> void:
