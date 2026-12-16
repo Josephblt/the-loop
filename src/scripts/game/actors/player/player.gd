@@ -100,24 +100,38 @@ func _set_wake_pose(progress: float, lying_rotation: Vector3) -> void:
 	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
 	var up_rotation: Vector3 = Vector3(-65.0, lying_rotation.y * 0.67, lying_rotation.z * 0.75)
 	var sitting_rotation: Vector3 = Vector3(12.0, lying_rotation.y * 0.2, lying_rotation.z * 0.125)
+	camera.position = _wake_curve(progress, lying, looking_up, sitting, standing)
+	camera.position.y = maxf(camera.position.y, lying.y)
+	camera.rotation_degrees = _wake_curve(progress, lying_rotation, up_rotation, sitting_rotation, Vector3.ZERO)
 
-	if progress < 0.25:
-		var amount: float = smoothstep(0.0, 0.25, progress)
-		camera.position = lying.lerp(looking_up, amount)
-		camera.rotation_degrees = lying_rotation.lerp(up_rotation, amount)
-	elif progress < 0.6:
-		var amount: float = smoothstep(0.25, 0.6, progress)
-		camera.position = looking_up.lerp(sitting, amount)
-		camera.rotation_degrees = up_rotation.lerp(sitting_rotation, amount)
-	else:
-		var amount: float = smoothstep(0.6, 0.89, progress)
-		if progress < 0.89:
-			camera.position = sitting.lerp(standing + Vector3(0.0, 0.06, 0.0), amount)
-			camera.rotation_degrees = sitting_rotation.lerp(Vector3(-2.0, 0.0, 0.0), amount)
-		else:
-			var settle: float = smoothstep(0.89, 1.0, progress)
-			camera.position = (standing + Vector3(0.0, 0.06, 0.0)).lerp(standing, settle)
-			camera.rotation_degrees = Vector3(-2.0, 0.0, 0.0).lerp(Vector3.ZERO, settle)
+
+func _wake_curve(progress: float, first: Vector3, second: Vector3, third: Vector3, last: Vector3) -> Vector3:
+	var start: Vector3 = first
+	var end: Vector3 = second
+	var start_time: float = 0.0
+	var end_time: float = 0.25
+	var start_velocity: Vector3 = Vector3.ZERO
+	var end_velocity: Vector3 = (third - first) / 0.6
+	if progress >= 0.6:
+		start = third
+		end = last
+		start_time = 0.6
+		end_time = 1.0
+		start_velocity = (last - second) / 0.75
+		end_velocity = Vector3.ZERO
+	elif progress >= 0.25:
+		start = second
+		end = third
+		start_time = 0.25
+		end_time = 0.6
+		start_velocity = (third - first) / 0.6
+		end_velocity = (last - second) / 0.75
+
+	var duration: float = end_time - start_time
+	var t: float = clampf((progress - start_time) / duration, 0.0, 1.0)
+	var t2: float = t * t
+	var t3: float = t2 * t
+	return (2.0 * t3 - 3.0 * t2 + 1.0) * start + (t3 - 2.0 * t2 + t) * duration * start_velocity + (-2.0 * t3 + 3.0 * t2) * end + (t3 - t2) * duration * end_velocity
 
 
 func _physics_process(_delta: float) -> void:
