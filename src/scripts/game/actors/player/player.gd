@@ -14,7 +14,7 @@ const SLOW_SPEED: float = 1.0
 const DEFAULT_MOUSE_SENSITIVITY: float = 0.25
 const JUMP_VELOCITY: float = 10.0
 
-@onready var camera: PlayerCamera = %Camera3D
+@onready var player_camera: PlayerCamera = %Camera3D
 @onready var raycast: RayCast3D = %RayCast3D
 
 var _active_chest: Chest
@@ -27,26 +27,13 @@ var _waking_up: bool = false
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED	
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_look_y = rotation_degrees.y
 
 
 func set_spawn_transform(spawn_transform: Transform3D) -> void:
 	transform = spawn_transform
 	_look_y = rotation_degrees.y
-
-
-func wake_up() -> void:
-	if _waking_up:
-		return
-	_waking_up = true
-	var was_locked: bool = _controls_locked
-	_controls_locked = true
-	velocity = Vector3.ZERO
-	await camera.wake_up()
-	_look_x = camera.rotation_degrees.x
-	_controls_locked = was_locked
-	_waking_up = false
 
 
 func _physics_process(_delta: float) -> void:
@@ -58,7 +45,7 @@ func _physics_process(_delta: float) -> void:
 
 	var previous_position: Vector3 = global_position
 	move_and_slide()
-	camera.update_head_bob(_delta, global_position - previous_position, is_on_floor())
+	player_camera.update_head_bob(_delta, global_position - previous_position, is_on_floor())
 
 
 func _input(event: InputEvent) -> void:
@@ -117,7 +104,7 @@ func _handle_look(motion: Vector2) -> void:
 	_look_x -= motion.y * _mouse_sensitivity
 	_look_x = clamp(_look_x, -80, 80) 
 	rotation_degrees.y = _look_y 
-	camera.rotation_degrees.x = _look_x	
+	player_camera.rotation_degrees.x = _look_x	
 
 
 func _handle_movement() -> void:
@@ -147,19 +134,32 @@ func glance_at(targets: Array[Vector3], turn_duration: float = 0.75, hold_durati
 
 	var was_locked: bool = _controls_locked
 	_controls_locked = true
-	await camera.glance_at(targets, self, turn_duration, hold_duration)
+	await player_camera.glance_at(targets, self, turn_duration, hold_duration)
 	_look_y = rotation_degrees.y
-	_look_x = camera.rotation_degrees.x
+	_look_x = player_camera.rotation_degrees.x
 	_controls_locked = was_locked
 
 
 func pause():
 	_controls_locked = true
-	camera.reset_head_bob()
+	player_camera.reset_head_bob()
 	paused.emit()
 
 
 func resume():
 	_controls_locked = false
-	camera.current = true
+	player_camera.current = true
 	resumed.emit()
+
+
+func wake_up() -> void:
+	if _waking_up:
+		return
+	_waking_up = true
+	var was_locked: bool = _controls_locked
+	_controls_locked = true
+	velocity = Vector3.ZERO
+	await player_camera.wake_up()
+	_look_x = player_camera.rotation_degrees.x
+	_controls_locked = was_locked
+	_waking_up = false
