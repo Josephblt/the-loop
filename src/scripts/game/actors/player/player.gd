@@ -94,44 +94,21 @@ func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: floa
 
 
 func _set_wake_pose(progress: float, lying_rotation: Vector3) -> void:
-	var lying: Vector3 = Vector3(0.0, 0.4, 0.0)
-	var looking_up: Vector3 = Vector3(0.0, 0.45, 0.0)
-	var sitting: Vector3 = Vector3(0.0, 1.75, 0.0)
-	var standing: Vector3 = Vector3(0.0, 3.0, 0.0)
-	var up_rotation: Vector3 = Vector3(-65.0, lying_rotation.y * 0.67, lying_rotation.z * 0.75)
-	var sitting_rotation: Vector3 = Vector3(12.0, lying_rotation.y * 0.2, lying_rotation.z * 0.125)
-	camera.position = _wake_curve(progress, lying, looking_up, sitting, standing)
-	camera.position.y = maxf(camera.position.y, lying.y)
-	camera.rotation_degrees = _wake_curve(progress, lying_rotation, up_rotation, sitting_rotation, Vector3.ZERO)
+	var look_up: float = smoothstep(0.02, 0.26, progress)
+	var sit: float = smoothstep(0.23, 0.61, progress)
+	var stand: float = smoothstep(0.59, 1.0, progress)
+	var head_sit: float = smoothstep(0.28, 0.67, progress)
+	var head_stand: float = smoothstep(0.65, 1.0, progress)
+	var side: float = signf(lying_rotation.y)
+	var sway: float = sin(PI * progress) * sin(TAU * progress) * side
 
-
-func _wake_curve(progress: float, first: Vector3, second: Vector3, third: Vector3, last: Vector3) -> Vector3:
-	var start: Vector3 = first
-	var end: Vector3 = second
-	var start_time: float = 0.0
-	var end_time: float = 0.25
-	var start_velocity: Vector3 = Vector3.ZERO
-	var end_velocity: Vector3 = (third - first) / 0.6
-	if progress >= 0.6:
-		start = third
-		end = last
-		start_time = 0.6
-		end_time = 1.0
-		start_velocity = (last - second) / 0.75
-		end_velocity = Vector3.ZERO
-	elif progress >= 0.25:
-		start = second
-		end = third
-		start_time = 0.25
-		end_time = 0.6
-		start_velocity = (third - first) / 0.6
-		end_velocity = (last - second) / 0.75
-
-	var duration: float = end_time - start_time
-	var t: float = clampf((progress - start_time) / duration, 0.0, 1.0)
-	var t2: float = t * t
-	var t3: float = t2 * t
-	return (2.0 * t3 - 3.0 * t2 + 1.0) * start + (t3 - 2.0 * t2 + t) * duration * start_velocity + (-2.0 * t3 + 3.0 * t2) * end + (t3 - t2) * duration * end_velocity
+	camera.position = Vector3(0.0, 0.4 + 0.05 * look_up + 1.3 * sit + 1.25 * stand, 0.0)
+	camera.position.x = 0.08 * sway
+	camera.position.z = 0.05 * sin(PI * progress) * sin(3.0 * PI * progress)
+	camera.rotation_degrees = lying_rotation.lerp(Vector3(-65.0, lying_rotation.y * 0.67, lying_rotation.z * 0.75), look_up)
+	camera.rotation_degrees = camera.rotation_degrees.lerp(Vector3(12.0, lying_rotation.y * 0.2, lying_rotation.z * 0.125), head_sit)
+	camera.rotation_degrees = camera.rotation_degrees.lerp(Vector3.ZERO, head_stand)
+	camera.rotation_degrees.x += 2.5 * sway
 
 
 func _physics_process(_delta: float) -> void:
