@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b0lvfjr4ff8hl"]
 
 [ext_resource type="Script" uid="uid://dwj8clsjj6iqy" path="res://scripts/game/actors/player/player.gd" id="1_8itsh"]
+[ext_resource type="Script" uid="uid://bwkfiid08ltfh" path="res://scripts/game/actors/player/player_camera.gd" id="3_camera"]
 [ext_resource type="Material" uid="uid://c74v71jrlfoob" path="res://assets/materials/actors/player/eyelid_mask_material.tres" id="2_fyoa2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vapkq"]
@@ -25,6 +26,7 @@ shape = SubResource("CapsuleShape3D_vapkq")
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 cull_mask = 1047581
+script = ExtResource("3_camera")
 
 [node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=1660884452]
 unique_name_in_owner = true

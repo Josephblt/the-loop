@@ -1,0 +1,124 @@
+class_name PlayerCamera
+extends Camera3D
+
+
+const HEAD_HEIGHT: float = 3.0
+const BOB_STEP_DISTANCE: float = 5.0
+const BOB_SIDE_AMOUNT: float = 0.14
+const BOB_UP_AMOUNT: float = 0.09
+
+@onready var eyelid_mask: ColorRect = %EyelidMask
+
+var _bob_phase: float = 0.0
+var _bob_strength: float = 0.0
+var _bob_stride_scale: float = 1.0
+var _bob_height_scale: float = 1.0
+var _bob_side_scale: float = 1.0
+
+
+func wake_up() -> void:
+	current = true
+	var side: float = -1.0 if randi_range(0, 1) == 0 else 1.0
+	var lying_rotation: Vector3 = Vector3(randf_range(-18.0, -5.0), side * randf_range(60.0, 85.0), side * randf_range(70.0, 88.0))
+	position = Vector3(0.0, 0.4, 0.0)
+	rotation_degrees = lying_rotation
+	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
+	eyelid_mask.material = mask_material
+	eyelid_mask.visible = true
+	mask_material.set_shader_parameter("open_amount", 0.0)
+
+	await _blink_awake(mask_material)
+	await _open_eyelids(mask_material, 0.45, 0.55)
+	var rising: Tween = create_tween()
+	rising.tween_method(_set_wake_pose.bind(lying_rotation), 0.0, 1.0, 2.1)
+	await rising.finished
+	await _open_eyelids(mask_material, 1.0, 0.6)
+	eyelid_mask.visible = false
+
+
+func _blink_awake(mask_material: ShaderMaterial) -> void:
+	var blink_count: int = randi_range(2, 4)
+	for index: int in blink_count:
+		var pace: float = pow(0.7, float(index)) * randf_range(0.9, 1.1)
+		var opening: float = clampf(0.18 + float(index) * 0.17 + randf_range(-0.03, 0.03), 0.12, 0.65)
+		await _open_eyelids(mask_material, opening, 0.9 * pace)
+		await get_tree().create_timer(0.5 * pace).timeout
+		await _open_eyelids(mask_material, 0.0, 0.5 * pace)
+		await get_tree().create_timer(0.35 * pace).timeout
+
+
+func _open_eyelids(mask_material: ShaderMaterial, opening: float, duration: float) -> void:
+	var tween: Tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(mask_material, "shader_parameter/open_amount", opening, duration)
+	await tween.finished
+
+
+func _set_wake_pose(progress: float, lying_rotation: Vector3) -> void:
+	var look_up: float = smoothstep(0.02, 0.26, progress)
+	var sit: float = smoothstep(0.23, 0.61, progress)
+	var stand: float = smoothstep(0.59, 1.0, progress)
+	var head_sit: float = smoothstep(0.28, 0.67, progress)
+	var head_stand: float = smoothstep(0.65, 1.0, progress)
+	var side: float = signf(lying_rotation.y)
+	var sway: float = sin(PI * progress) * sin(TAU * progress) * side
+
+	position = Vector3(0.0, 0.4 + 0.05 * look_up + 1.3 * sit + 1.25 * stand, 0.0)
+	position.x = 0.08 * sway
+	position.z = 0.05 * sin(PI * progress) * sin(3.0 * PI * progress)
+	rotation_degrees = lying_rotation.lerp(Vector3(-65.0, lying_rotation.y * 0.67, lying_rotation.z * 0.75), look_up)
+	rotation_degrees = rotation_degrees.lerp(Vector3(12.0, lying_rotation.y * 0.2, lying_rotation.z * 0.125), head_sit)
+	rotation_degrees = rotation_degrees.lerp(Vector3.ZERO, head_stand)
+	rotation_degrees.x += 2.5 * sway
+
+
+func update_head_bob(delta: float, displacement: Vector3, on_floor: bool) -> void:
+	var distance: float = Vector2(displacement.x, displacement.z).length()
+	var movement_speed: float = distance / maxf(delta, 0.0001)
+	var target_strength: float = 0.0
+	if on_floor and movement_speed > 0.1:
+		target_strength = clampf(0.25 + movement_speed / Player.FAST_SPEED * 0.75, 0.0, 1.0)
+	_bob_strength = move_toward(_bob_strength, target_strength, delta * 4.0)
+	var previous_step: int = floori(_bob_phase / PI)
+	_bob_phase += distance * TAU / (BOB_STEP_DISTANCE * _bob_stride_scale)
+	if floori(_bob_phase / PI) != previous_step:
+		_bob_stride_scale = randf_range(0.85, 1.15)
+		_bob_height_scale = randf_range(0.8, 1.2)
+		_bob_side_scale = randf_range(0.75, 1.25)
+	_bob_phase = fposmod(_bob_phase, TAU)
+	position = Vector3(
+		sin(_bob_phase) * BOB_SIDE_AMOUNT * _bob_side_scale * _bob_strength,
+		HEAD_HEIGHT + sin(_bob_phase * 2.0) * BOB_UP_AMOUNT * _bob_height_scale * _bob_strength,
+		0.0
+	)
+
+
+func reset_head_bob() -> void:
+	_bob_strength = 0.0
+	position = Vector3(0.0, HEAD_HEIGHT, 0.0)
+
+
+func glance_at(targets: Array[Vector3], player: Player, turn_duration: float, hold_duration: float) -> void:
+	reset_head_bob()
+	var original_yaw: float = player.rotation_degrees.y
+	var original_pitch: float = rotation_degrees.x
+
+	for target: Vector3 in targets:
+		var direction: Vector3 = player.to_local(target) - position
+		var horizontal_distance: float = Vector2(direction.x, direction.z).length()
+		var yaw_change: float = rad_to_deg(atan2(-direction.x, -direction.z))
+		var target_yaw: float = player.rotation_degrees.y + yaw_change
+		var target_pitch: float = clampf(rad_to_deg(atan2(direction.y, horizontal_distance)), -80.0, 80.0)
+
+		var turn: Tween = create_tween().set_parallel(true)
+		turn.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		turn.tween_property(player, "rotation_degrees:y", target_yaw, turn_duration)
+		turn.tween_property(self, "rotation_degrees:x", target_pitch, turn_duration)
+		await turn.finished
+		await get_tree().create_timer(hold_duration).timeout
+
+	var return_turn: Tween = create_tween().set_parallel(true)
+	return_turn.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN_OUT)
+	return_turn.tween_property(player, "rotation_degrees:y", original_yaw, turn_duration * 1.2)
+	return_turn.tween_property(self, "rotation_degrees:x", original_pitch, turn_duration * 1.2)
+	await return_turn.finished
