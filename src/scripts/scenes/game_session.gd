@@ -20,6 +20,7 @@ const SAVE_FILE_READABLE_PATH: String = "user://the_loop_save_game_readable.json
 @onready var _memory_rooms: MemoryRooms = %MemoryRooms
 
 @onready var _fade: Fade = %Fade
+@onready var _eyelid: ColorRect = %Eyelid
 @onready var _message: Message = %Message
 
 var _collected_memories: int = 0
@@ -59,6 +60,7 @@ func _ready() -> void:
 	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
 
 	await _fade.fade_in_completed
+	_player.player_camera.eyelid = _eyelid
 	_player.wake_up()
 
 

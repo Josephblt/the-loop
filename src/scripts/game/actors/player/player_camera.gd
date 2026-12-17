@@ -7,7 +7,7 @@ const BOB_STEP_DISTANCE: float = 5.0
 const BOB_SIDE_AMOUNT: float = 0.14
 const BOB_UP_AMOUNT: float = 0.09
 
-@onready var eyelid_mask: ColorRect = %EyelidMask
+var eyelid: ColorRect
 
 var _bob_phase: float = 0.0
 var _bob_strength: float = 0.0
@@ -22,9 +22,9 @@ func wake_up() -> void:
 	var lying_rotation: Vector3 = Vector3(randf_range(-18.0, -5.0), side * randf_range(60.0, 85.0), side * randf_range(70.0, 88.0))
 	position = Vector3(0.0, 0.4, 0.0)
 	rotation_degrees = lying_rotation
-	var mask_material: ShaderMaterial = eyelid_mask.material.duplicate() as ShaderMaterial
-	eyelid_mask.material = mask_material
-	eyelid_mask.visible = true
+	var mask_material: ShaderMaterial = eyelid.material.duplicate() as ShaderMaterial
+	eyelid.material = mask_material
+	eyelid.visible = true
 	mask_material.set_shader_parameter("open_amount", 0.0)
 
 	await _blink_awake(mask_material)
@@ -33,7 +33,7 @@ func wake_up() -> void:
 	rising.tween_method(_set_wake_pose.bind(lying_rotation), 0.0, 1.0, 2.1)
 	await rising.finished
 	await _open_eyelids(mask_material, 1.0, 0.6)
-	eyelid_mask.visible = false
+	eyelid.visible = false
 
 
 func _blink_awake(mask_material: ShaderMaterial) -> void:
