@@ -29,7 +29,6 @@ var _session_seed: int
 var _story: Story
 
 
-
 func _ready() -> void:
 	var data: Dictionary = load_save_data()
 	_session_seed = data["session_seed"]
@@ -57,10 +56,11 @@ func _ready() -> void:
 	
 	_player.transform = _stage_layout.player_transform
 
-	_fade.modulate.a = 0.0
+	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
+
+	await _fade.fade_in_completed
 	_player.wake_up()
 
-	print("Current grief stage: ", GriefStagesStack.GriefStages.find_key(_grief_stages_stack.peek()))
 
 
 func _setup_acceptance_room() -> void:
@@ -186,13 +186,9 @@ func _on_message_message_hidden() -> void:
 
 
 func _on_acceptance_room_player_entered() -> void:
-	if _collected_memories == 0:
-		var grief_stage: GriefStagesStack.GriefStages = _grief_stages_stack.peek()
-		_acceptance_room.open_gate(grief_stage, true)
-	else:
-		_acceptance_room.close_gates(true)
+	pass
 
 
 func _on_acceptance_room_player_exited() -> void:
-	_acceptance_room.close_gate(_grief_stages_stack.peek(), false)
+	pass
 

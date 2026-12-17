@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://b0lvfjr4ff8hl"]
 
 [ext_resource type="Script" uid="uid://dwj8clsjj6iqy" path="res://scripts/game/actors/player/player.gd" id="1_8itsh"]
-[ext_resource type="Script" uid="uid://bwkfiid08ltfh" path="res://scripts/game/actors/player/player_camera.gd" id="3_camera"]
 [ext_resource type="Material" uid="uid://c74v71jrlfoob" path="res://assets/materials/actors/player/eyelid_mask_material.tres" id="2_fyoa2"]
+[ext_resource type="Script" uid="uid://bwkfiid08ltfh" path="res://scripts/game/actors/player/player_camera.gd" id="3_camera"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vapkq"]
 radius = 1.0
@@ -45,6 +45,7 @@ current = true
 
 [node name="EyelidMask" type="ColorRect" parent="UI" unique_id=844366551]
 unique_name_in_owner = true
+z_index = 98
 material = ExtResource("2_fyoa2")
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,4 +53,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.047058824, 0.019607844, 0.08235294, 1)
+color = Color(0.078431375, 0.03137255, 0.011764706, 1)

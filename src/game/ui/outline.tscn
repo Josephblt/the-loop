@@ -1,9 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c8g58ub5aop4b"]
 
 [ext_resource type="Script" uid="uid://d2cno3ed2uske" path="res://scripts/game/ui/outline.gd" id="1_outline"]
 [ext_resource type="Material" uid="uid://0y0hhoo7hqlx" path="res://assets/materials/ui/outline_material.tres" id="2_material"]
 
-[node name="Outline" type="TextureRect"]
+[node name="Outline" type="TextureRect" unique_id=603964032]
+z_index = 96
 material = ExtResource("2_material")
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,11 +15,11 @@ mouse_filter = 2
 expand_mode = 1
 script = ExtResource("1_outline")
 
-[node name="OutlineViewport" type="SubViewport" parent="."]
+[node name="OutlineViewport" type="SubViewport" parent="." unique_id=771240938]
 unique_name_in_owner = true
 transparent_bg = true
 render_target_update_mode = 4
 
-[node name="OutlineCamera3D" type="Camera3D" parent="OutlineViewport"]
+[node name="OutlineCamera3D" type="Camera3D" parent="OutlineViewport" unique_id=1642402845]
 unique_name_in_owner = true
 cull_mask = 2

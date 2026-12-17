@@ -167,6 +167,7 @@ _data = {
 
 [node name="Message" type="ColorRect" unique_id=1346875019]
 visible = false
+z_index = 99
 material = ExtResource("2_d8x4p")
 anchors_preset = 15
 anchor_right = 1.0

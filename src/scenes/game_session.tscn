@@ -10,9 +10,9 @@
 [ext_resource type="PackedScene" uid="uid://kv5lpflnmg7f" path="res://game/rooms/anger_room.tscn" id="4_lksnb"]
 [ext_resource type="PackedScene" uid="uid://dgafbd3el72i3" path="res://game/rooms/bargaining_room.tscn" id="5_2e5gs"]
 [ext_resource type="PackedScene" uid="uid://80qlq52742m8" path="res://game/rooms/denial_room.tscn" id="6_05k43"]
-[ext_resource type="PackedScene" path="res://game/ui/reticle.tscn" id="6_reticle"]
+[ext_resource type="PackedScene" uid="uid://j7tw4khlhpso" path="res://game/ui/reticle.tscn" id="6_reticle"]
 [ext_resource type="PackedScene" uid="uid://bxx66w6ljq3po" path="res://game/rooms/depression_room.tscn" id="7_e1pmw"]
-[ext_resource type="PackedScene" path="res://game/ui/outline.tscn" id="7_outline"]
+[ext_resource type="PackedScene" uid="uid://c8g58ub5aop4b" path="res://game/ui/outline.tscn" id="7_outline"]
 [ext_resource type="PackedScene" uid="uid://dngx14i8dup6m" path="res://game/ui/chest.tscn" id="8_interaction"]
 [ext_resource type="PackedScene" uid="uid://d0ffaawdq4ms5" path="res://game/rooms/maze_room.tscn" id="11_itwev"]
 [ext_resource type="PackedScene" path="res://game/rooms/memory_rooms/memory_rooms.tscn" id="11_memory_rooms"]
@@ -66,6 +66,8 @@ ui_fade = NodePath("../../UI/Fade")
 
 [node name="Fade" parent="UI" unique_id=2078346181 instance=ExtResource("18_itwev")]
 unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+auto_start = true
 
 [node name="Message" parent="UI" unique_id=1346875019 instance=ExtResource("17_m2kmq")]
 unique_name_in_owner = true
