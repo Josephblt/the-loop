@@ -55,7 +55,7 @@ func _ready() -> void:
 	_maze_room.setup_room(_stage_layout)
 	_memory_rooms.setup_rooms(_stage_layout)
 	
-	_player.set_spawn_transform(_stage_layout.player_transform)
+	_player.transform = _stage_layout.player_transform
 
 	_fade.modulate.a = 0.0
 	_player.wake_up()

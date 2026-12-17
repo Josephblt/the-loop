@@ -20,7 +20,6 @@ const JUMP_VELOCITY: float = 10.0
 var _active_chest: Chest
 var _controls_locked: bool = false
 var _look_x: float = 0.0
-var _look_y: float = 0.0
 var _mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
 var _speed: float = NORMAL_SPEED
 var _waking_up: bool = false
@@ -28,12 +27,6 @@ var _waking_up: bool = false
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_look_y = rotation_degrees.y
-
-
-func set_spawn_transform(spawn_transform: Transform3D) -> void:
-	transform = spawn_transform
-	_look_y = rotation_degrees.y
 
 
 func _physics_process(_delta: float) -> void:
@@ -100,10 +93,9 @@ func _handle_jump() -> void:
 
 
 func _handle_look(motion: Vector2) -> void:
-	_look_y -= motion.x * _mouse_sensitivity
 	_look_x -= motion.y * _mouse_sensitivity
 	_look_x = clamp(_look_x, -80, 80) 
-	rotation_degrees.y = _look_y 
+	rotation_degrees.y -= motion.x * _mouse_sensitivity
 	player_camera.rotation_degrees.x = _look_x	
 
 
@@ -135,7 +127,6 @@ func glance_at(targets: Array[Vector3], turn_duration: float = 0.75, hold_durati
 	var was_locked: bool = _controls_locked
 	_controls_locked = true
 	await player_camera.glance_at(targets, self, turn_duration, hold_duration)
-	_look_y = rotation_degrees.y
 	_look_x = player_camera.rotation_degrees.x
 	_controls_locked = was_locked
 
