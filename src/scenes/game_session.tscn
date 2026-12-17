@@ -81,7 +81,7 @@ color = Color(0.078431375, 0.03137255, 0.011764706, 1)
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0)
 auto_start = true
-fade_duration = 5.0
+fade_duration = 2.0
 
 [node name="Message" parent="UI" unique_id=1346875019 instance=ExtResource("17_m2kmq")]
 unique_name_in_owner = true
