@@ -23,7 +23,6 @@ sky_material = SubResource("ProceduralSkyMaterial_nwvoh")
 [sub_resource type="Environment" id="Environment_2gavq"]
 background_mode = 2
 sky = SubResource("Sky_d3u6q")
-glow_enabled = true
 
 [node name="Lights" type="Node" unique_id=1637738480]
 
@@ -40,6 +39,7 @@ light_cull_mask = 4293918721
 shadow_enabled = true
 shadow_opacity = 0.75
 shadow_caster_mask = 4293918721
+sky_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1841173337]
 environment = SubResource("Environment_2gavq")
